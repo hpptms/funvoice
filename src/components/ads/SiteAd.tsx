@@ -28,11 +28,11 @@ function useCreative() {
   return useMemo(() => pickCreative(), [pathname])
 }
 
-function Banner({ ad, width, height }: { ad: AdBanner; width: number; height: number }) {
+function Banner({ ad }: { ad: AdBanner }) {
   return (
     <>
       <a href={ad.href} target="_blank" rel="nofollow sponsored noopener" style={{ display: 'block', lineHeight: 0 }}>
-        <img src={ad.img} width={width} height={height} alt={ad.alt} style={{ border: 'none', display: 'block' }} />
+        <img src={ad.img} width={ad.width} height={ad.height} alt={ad.alt} style={{ border: 'none', display: 'block' }} />
       </a>
       <img src={ad.pixel} width={1} height={1} alt="" aria-hidden style={{ border: 'none', position: 'absolute' }} />
     </>
@@ -43,7 +43,7 @@ function Banner({ ad, width, height }: { ad: AdBanner; width: number; height: nu
 const SAFE_BOTTOM = 'env(safe-area-inset-bottom, 0px)'
 
 /**
- * スマホ・タブレット用: 画面の一番下に固定して出す 320x50 のバナー。
+ * スマホ・タブレット用: 画面の一番下に固定して出すバナー（320x50 など）。
  * ページの末尾（フッター）が広告に隠れないよう、同じ高さの余白もページの最後に入れる。
  */
 export function BottomAd() {
@@ -55,7 +55,7 @@ export function BottomAd() {
   if (wide || !show || !loaded || !ad) return null
   return (
     <>
-      <Box aria-hidden sx={{ height: `calc(50px + ${SAFE_BOTTOM})` }} />
+      <Box aria-hidden sx={{ height: `calc(${ad.sp.height}px + ${SAFE_BOTTOM})` }} />
       <Box
         component="aside"
         aria-label="広告"
@@ -74,15 +74,15 @@ export function BottomAd() {
           pb: SAFE_BOTTOM,
         }}
       >
-        <Box sx={{ position: 'relative', height: 50, overflow: 'hidden' }}>
-          <Banner ad={ad.sp} width={320} height={50} />
+        <Box sx={{ position: 'relative', height: ad.sp.height, overflow: 'hidden' }}>
+          <Banner ad={ad.sp} />
         </Box>
       </Box>
     </>
   )
 }
 
-/** PC用: 画面の右下に固定して出す 300x250 のバナー。閉じるとサイトを開き直す（再読み込みする）まで出さない */
+/** PC用: 画面の右下に固定して出すバナー（300x250 など）。閉じるとサイトを開き直す（再読み込みする）まで出さない */
 export function FloatingAd() {
   const wide = useWide()
   const show = useShowAds()
@@ -112,8 +112,9 @@ export function FloatingAd() {
           </Box>
           sponsor.exe
         </TitleBar>
-        <Box sx={{ position: 'relative', lineHeight: 0 }}>
-          <Banner ad={ad.pc} width={300} height={250} />
+        {/* 150x150 などタイトルバーより狭い素材は、ウィンドウの中央に置く */}
+        <Box sx={{ position: 'relative', lineHeight: 0, display: 'flex', justifyContent: 'center' }}>
+          <Banner ad={ad.pc} />
         </Box>
       </Card>
     )
@@ -126,7 +127,7 @@ export function FloatingAd() {
         right: 16,
         bottom: 16,
         zIndex: (t) => t.zIndex.appBar - 1,
-        width: 300,
+        width: ad.pc.width,
         bgcolor: 'background.paper',
         boxShadow: 3,
         borderRadius: 1,
@@ -140,7 +141,7 @@ export function FloatingAd() {
         </IconButton>
       </Box>
       <Box sx={{ position: 'relative' }}>
-        <Banner ad={ad.pc} width={300} height={250} />
+        <Banner ad={ad.pc} />
       </Box>
     </Box>
   )

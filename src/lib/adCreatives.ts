@@ -13,14 +13,17 @@ export interface AdBanner {
   /** 表示の計測用の 1x1 画像 */
   pixel: string
   alt: string
+  /** 画像の大きさ（タグの width / height をそのまま写す） */
+  width: number
+  height: number
 }
 
 export interface AdCreative {
   /** 管理用の名前（表示はしない） */
   name: string
-  /** PC: 300x250 */
+  /** PC: 画面の右下に出す（300x250 など。幅は 300 まで） */
   pc: AdBanner
-  /** スマホ・タブレット: 320x50 */
+  /** スマホ・タブレット: 画面の一番下に出す（320x50 など。幅は 320 まで、高さは 100 くらいまで） */
   sp: AdBanner
 }
 
@@ -32,12 +35,35 @@ export const AD_CREATIVES: AdCreative[] = [
       img: 'https://www.afi-b.com/upload_image/8792-1529482404-3.gif',
       pixel: 'https://t.afi-b.com/lead/G8792C/c1001812x/W326811n',
       alt: 'コナン',
+      width: 300,
+      height: 250,
     },
     sp: {
       href: 'https://t.afi-b.com/visit.php?a=G8792C-q298067J&p=c1001812x',
       img: 'https://www.afi-b.com/upload_image/8792-1504659486-3.gif',
       pixel: 'https://t.afi-b.com/lead/G8792C/c1001812x/q298067J',
       alt: 'hulu',
+      width: 320,
+      height: 50,
+    },
+  },
+  {
+    name: 'amazon-prime-video',
+    pc: {
+      href: 'https://t.afi-b.com/visit.php?a=915733P-N511670x&p=c1001812x',
+      img: 'https://www.afi-b.com/upload_image/15733-1743029495-3.png',
+      pixel: 'https://t.afi-b.com/lead/915733P/c1001812x/N511670x',
+      alt: 'Amazon Prime Video',
+      width: 150,
+      height: 150,
+    },
+    sp: {
+      href: 'https://t.afi-b.com/visit.php?a=915733P-M511665z&p=c1001812x',
+      img: 'https://www.afi-b.com/upload_image/15733-1744058195-3.jpg',
+      pixel: 'https://t.afi-b.com/lead/915733P/c1001812x/M511665z',
+      alt: 'Amazon Prime Video',
+      width: 150,
+      height: 79,
     },
   },
 ]
