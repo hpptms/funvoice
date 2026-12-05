@@ -103,6 +103,13 @@ export default function ContactPage() {
             />
             {mutation.isError && <Alert severity="error">{(mutation.error as Error).message}</Alert>}
             <Typography variant="caption" color="text.secondary">
+              更新情報は公式X（
+              <Link href="https://x.com/funvoice91" target="_blank" rel="noopener noreferrer">
+                @funvoice91
+              </Link>
+              ）でもお知らせしています。お問い合わせはこのフォームからお願いします。
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
               入力いただいた情報は、
               <Link component={RouterLink} to="/privacy">
                 プライバシーポリシー

@@ -277,6 +277,11 @@ export default function Layout() {
             <Link href="https://annict.com/" target="_blank" rel="noopener noreferrer" color="inherit">
               Annict
             </Link>
+            {' ／ '}
+            公式X：
+            <Link href="https://x.com/funvoice91" target="_blank" rel="noopener noreferrer me" color="inherit">
+              @funvoice91
+            </Link>
           </Box>
         </Container>
       </Box>

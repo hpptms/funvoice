@@ -72,6 +72,7 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     description: DEFAULT_DESCRIPTION,
     inLanguage: 'ja',
     url: `${origin}/`,
+    publisher: { '@type': 'Organization', name: SITE_NAME, url: `${origin}/`, sameAs: ['https://x.com/funvoice91'] },
     potentialAction: {
       '@type': 'SearchAction',
       target: `${origin}/?q={search_term_string}`,

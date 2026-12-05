@@ -96,6 +96,7 @@ export const STATIC_PAGES: Record<StaticSlug, StaticPageContent> = {
         list: [
           `運営者：${OPERATOR}（個人運営）`,
           '連絡先：お問い合わせフォーム（ご意見・不具合の報告・削除依頼などはこちらから）',
+          '公式X：@funvoice91（https://x.com/funvoice91）更新情報などをお知らせしています',
           '作品データの出典：アニメ作品データベース Annict（https://annict.com/）のAPIを利用しています。各作品ページには、出典として公式サイト・Wikipediaへのリンクを載せています。',
           '利用料：無料（任意の月額の応援プラン「サポーター」があります）',
         ],
