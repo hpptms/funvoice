@@ -12,10 +12,20 @@ import {
   type PersonKind,
 } from './seo'
 
-export async function renderPersonPage(ctx: CacheContext, kind: PersonKind, rawName: string): Promise<Response> {
+/** URLの2つ目の区切り（/voice-actors/<ここ>）を名前として読む。Pages Functions の params は日本語をデコードしないため自分でデコードする */
+function nameFromPath(request: Request): string {
+  const seg = new URL(request.url).pathname.split('/')[2] ?? ''
+  try {
+    return decodeURIComponent(seg).trim()
+  } catch {
+    return ''
+  }
+}
+
+export async function renderPersonPage(ctx: CacheContext, kind: PersonKind): Promise<Response> {
   const { request, env } = ctx
   const origin = siteOrigin(env, request)
-  const name = rawName.trim()
+  const name = nameFromPath(request)
   const notFound = () =>
     renderPage(env, request, { title: 'ページが見つかりません', canonical: `${origin}${kind === 'voice' ? '/voice-actors' : '/studios'}`, noindex: true, status: 404 })
   if (!personLinkable(name)) return notFound()
