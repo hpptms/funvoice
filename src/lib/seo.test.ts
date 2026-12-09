@@ -11,6 +11,10 @@ import {
   tagPath,
   workPageTitle,
   normalizeOgQuery,
+  personLinkable,
+  personPageDescription,
+  personPageTitle,
+  personPath,
   yearsSinceSeason,
 } from '../../edge/seo'
 
@@ -103,5 +107,26 @@ describe('キャスト・放送日', () => {
     expect(broadcastDateIso('2026-10-02T23:00:00+09:00')).toBe('2026-10-02')
     expect(broadcastDateLabel(undefined)).toBe('')
     expect(broadcastDateIso('<script>')).toBe('')
+  })
+})
+
+describe('声優・制作会社のページ', () => {
+  it('URLは名前をエンコードし、スラッシュ入りや空・長すぎる名前はリンクしない', () => {
+    expect(personPath('voice', '悠木碧')).toBe('/voice-actors/%E6%82%A0%E6%9C%A8%E7%A2%A7')
+    expect(personPath('studio', 'A-1 Pictures')).toBe('/studios/A-1%20Pictures')
+    expect(personLinkable('悠木碧')).toBe(true)
+    expect(personLinkable('AC/DC')).toBe(false)
+    expect(personLinkable(' ')).toBe(false)
+    expect(personLinkable('a'.repeat(101))).toBe(false)
+  })
+  it('タイトルに作品数、説明文に人気の作品と役名を入れる', () => {
+    expect(personPageTitle('voice', '悠木碧', 286)).toContain('悠木碧の出演アニメ一覧（286作品）')
+    expect(personPageTitle('studio', 'OLM', 67)).toContain('OLM制作のアニメ一覧（67作品）')
+    const d = personPageDescription('voice', '悠木碧', 2, [
+      { title: 'A', watchersCount: 1, credit: 'X' },
+      { title: 'B', watchersCount: 9, credit: 'Y、Z' },
+    ])
+    expect(d).toContain('「B」Y役、「A」X役')
+    expect(d.length).toBeLessThanOrEqual(160)
   })
 })

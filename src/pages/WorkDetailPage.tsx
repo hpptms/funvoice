@@ -15,7 +15,7 @@ import {
   type Theme,
 } from '@mui/material'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom'
 import {
   CHOICE_LABEL,
@@ -43,6 +43,8 @@ import {
   broadcastTimeLabel,
   daysSinceJst,
   isPast,
+  personLinkable,
+  personPath,
   rankingPath,
   rankingTitle,
   sequelPhrase,
@@ -123,11 +125,15 @@ export default function WorkDetailPage() {
   const isSeason = /^\d{4}-(winter|spring|summer|autumn)$/.test(work.seasonName)
   const startLabel = broadcastDateLabel(work.broadcastStartedAt)
   // 作品データの表（放送情報 → スタッフ）
-  const dataRows: [string, string][] = [
+  const dataRows: [string, ReactNode][] = [
     ...(startLabel ? [[work.media === 'movie' ? '公開日' : '放送開始日', startLabel] as [string, string]] : []),
     ...((work.channels?.length ?? 0) > 0 ? [['放送・配信', (work.channels ?? []).join('、')] as [string, string]] : []),
     ...(work.titleEn && work.titleEn !== work.title ? [['英語タイトル', work.titleEn] as [string, string]] : []),
-    ...groupStaff(work.staff ?? []).map(([role, names]) => [role, names.join('、')] as [string, string]),
+    // 制作会社は制作会社ページへのリンクにする
+    ...groupStaff(work.staff ?? []).map(
+      ([role, names]) =>
+        [role, role === STUDIO_ROLE ? <PersonLinks key={role} kind="studio" names={names} /> : names.join('、')] as [string, ReactNode],
+    ),
   ]
   const cast = work.cast ?? []
   // 最終回の前後（14日前〜7日後）は投票を呼びかける
@@ -372,7 +378,7 @@ function AdminWorkControls({ work }: { work: Work }) {
 }
 
 /** 見出し・内容の2列の表（スマホでは縦に並べる） */
-function DataList({ rows }: { rows: [string, string][] }) {
+function DataList({ rows }: { rows: [string, ReactNode][] }) {
   return (
     <Box component="dl" sx={{ m: 0, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '160px minmax(0, 1fr)' }, columnGap: 2, rowGap: 0.5 }}>
       {rows.map(([label, value]) => (
@@ -390,6 +396,27 @@ function DataList({ rows }: { rows: [string, string][] }) {
 }
 
 const CAST_INITIAL = 12
+const STUDIO_ROLE = 'アニメーション制作'
+
+/** 声優・制作会社の名前を、それぞれの出演作・制作作品の一覧ページへのリンクにする */
+function PersonLinks({ kind, names }: { kind: 'voice' | 'studio'; names: string[] }) {
+  return (
+    <>
+      {names.map((n, i) => (
+        <Fragment key={`${i}\u0000${n}`}>
+          {i > 0 && '、'}
+          {personLinkable(n) ? (
+            <Link component={RouterLink} to={personPath(kind, n)} color="inherit" underline="always" sx={{ textDecorationStyle: 'dotted', textUnderlineOffset: 3 }}>
+              {n}
+            </Link>
+          ) : (
+            n
+          )}
+        </Fragment>
+      ))}
+    </>
+  )
+}
 
 /** キャラクター名と声優名。多い作品は最初の数人だけ出して「すべて表示」で広げる */
 function CastList({ cast }: { cast: { character: string; name: string }[] }) {
@@ -407,7 +434,7 @@ function CastList({ cast }: { cast: { character: string; name: string }[] }) {
               {c.character}
             </Box>
             <Box component="dd" sx={{ m: 0, overflowWrap: 'anywhere' }}>
-              {c.name}
+              <PersonLinks kind="voice" names={[c.name]} />
             </Box>
           </Box>
         ))}

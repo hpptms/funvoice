@@ -323,6 +323,17 @@ export interface ApiRanking {
   final?: { createdAt: string; items: { id: number; title: string; sequel: number; complete: number }[] } | null
   finalAt?: string
 }
+/** 声優・制作会社のページ（GET /api/people） */
+export interface ApiPerson {
+  kind: 'voice' | 'studio'
+  name: string
+  /** credit: 演じたキャラクター（声優のときだけ。複数なら「、」区切り） */
+  works: (ApiWork & { credit?: string })[]
+  total: number
+  page: number
+  perPage: number
+}
+
 export interface ApiWorkList {
   works: ApiWork[]
   total: number

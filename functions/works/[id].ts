@@ -17,6 +17,9 @@ import {
   broadcastDateIso,
   broadcastDateLabel,
   mediaLabel,
+  personLinkable,
+  personPath,
+  type PersonKind,
   rankingPath,
   rankingTitle,
   sequelAnswer,
@@ -82,7 +85,13 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
 
   const sameAs = [safeUrl(work.officialSiteUrl), safeUrl(work.wikipediaUrl)].filter(Boolean)
   const people = (role: string) => staff.filter((s) => s.role === role).map((s) => ({ '@type': 'Person', name: s.name }))
-  const studios = staff.filter((s) => s.role === 'アニメーション制作').map((s) => ({ '@type': 'Organization', name: s.name }))
+  // 声優・制作会社は、このサイトの出演作・制作作品の一覧ページを url にする
+  const personUrl = (kind: PersonKind, name: string) => (personLinkable(name) ? { url: origin + personPath(kind, name) } : {})
+  const personLink = (kind: PersonKind, name: string) =>
+    personLinkable(name) ? `<a href="${escapeHtml(personPath(kind, name))}">${escapeHtml(name)}</a>` : escapeHtml(name)
+  const studios = staff
+    .filter((s) => s.role === 'アニメーション制作')
+    .map((s) => ({ '@type': 'Organization', name: s.name, ...personUrl('studio', s.name) }))
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -102,7 +111,7 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
           ? {
               actor: cast.map((c) => ({
                 '@type': 'PerformanceRole',
-                actor: { '@type': 'Person', name: c.name },
+                actor: { '@type': 'Person', name: c.name, ...personUrl('voice', c.name) },
                 characterName: c.character,
               })),
             }
@@ -168,7 +177,9 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     channels.length ? `<li>放送・配信: ${channels.map(escapeHtml).join('、')}</li>` : '',
     work.titleEn && work.titleEn !== work.title ? `<li>英語タイトル: ${escapeHtml(work.titleEn)}</li>` : '',
     work.episodesCount > 0 && work.media !== 'movie' ? `<li>話数: 全${work.episodesCount}話</li>` : '',
-    ...staff.map((s) => `<li>${escapeHtml(s.role)}: ${escapeHtml(s.name)}</li>`),
+    ...staff.map(
+      (s) => `<li>${escapeHtml(s.role)}: ${s.role === 'アニメーション制作' ? personLink('studio', s.name) : escapeHtml(s.name)}</li>`,
+    ),
   ].join('')
 
   const rank = work.seasonRank
@@ -209,7 +220,7 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
       `<h2>作品データ</h2><ul>${facts}</ul>` +
       (cast.length
         ? `<h2>「${escapeHtml(work.title)}」のキャスト・声優</h2><ul>${cast
-            .map((c) => `<li>${escapeHtml(c.character)}: ${escapeHtml(c.name)}</li>`)
+            .map((c) => `<li>${escapeHtml(c.character)}: ${personLink('voice', c.name)}</li>`)
             .join('')}</ul>`
         : '') +
       (official ? `<p><a href="${escapeHtml(official)}" rel="noopener" target="_blank">公式サイト</a></p>` : '') +

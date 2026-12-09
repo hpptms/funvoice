@@ -2,7 +2,7 @@
 // 作品はバックエンドが「載せる作品」（票・コメントのある作品、今期・前期の作品、人気作品）だけを返す
 import { escapeHtml, siteOrigin, workImageUrl, type ApiTag, type Env } from '../edge/lib'
 import { apiGet } from '../edge/cache'
-import { RANKING_MIN_WORKS, SEQUELS_MIN_ITEMS, TAG_MIN_WORKS, rankingPath, tagPath, type RankingKind } from '../edge/seo'
+import { RANKING_MIN_WORKS, SEQUELS_MIN_ITEMS, TAG_MIN_WORKS, personLinkable, personPath, rankingPath, tagPath, type PersonKind, type RankingKind } from '../edge/seo'
 
 interface SitemapData {
   /** 作品の紹介動画・画像（画像の情報として sitemap に載せ、画像検索に出やすくする） */
@@ -13,6 +13,8 @@ interface SitemapData {
   /** 今週最終回の作品があるか・続編決定の記録の数（中身のあるときだけ載せる） */
   finales?: number
   sequels?: number
+  /** 声優・制作会社のページ（作品が一定数以上のものだけ） */
+  people?: { kind: PersonKind; name: string; works: number }[]
 }
 
 export const onRequestGet: PagesFunction<Env> = async (ctx) => {
@@ -39,6 +41,9 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     ...((works.data.sequels ?? 0) >= SEQUELS_MIN_ITEMS ? [url(`${origin}/sequels`)] : []),
     // 作品が少ないタグ・放送時期のページは noindex なので載せない（edge/tagPage.ts）
     ...(tags.data?.tags ?? []).filter((t) => (t.workCount ?? 0) >= TAG_MIN_WORKS).map((t) => url(`${origin}${tagPath(t)}`)),
+    ...(works.data.people ?? [])
+      .filter((p) => p.works >= TAG_MIN_WORKS && personLinkable(p.name))
+      .map((p) => url(`${origin}${personPath(p.kind, p.name)}`)),
     ...works.data.works.map((w) => url(`${origin}/works/${w.id}`, w.updatedAt, workImageUrl(w))),
     ...(works.data.threads ?? []).map((t) => url(`${origin}/threads/${t.id}`, t.updatedAt)),
   ]

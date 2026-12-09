@@ -245,6 +245,58 @@ export function tagPageDescription(tagName: string, total?: number): string {
   return `「${tagName}」タグのアニメ${total ?? ''}作品。続編希望かキレイに終わったか、みんなの評価を一覧で。気になる作品の掲示板で語り合おう。`
 }
 
+// ---- 声優・制作会社のページ（/voice-actors/名前・/studios/名前） ----
+
+export type PersonKind = 'voice' | 'studio'
+
+const PERSON_PREFIX: Record<PersonKind, string> = { voice: '/voice-actors/', studio: '/studios/' }
+
+/**
+ * 声優・制作会社のページを作れる名前か。「/」を含む名前はURLの区切りと紛らわしいのでページを作らない
+ * （リンクも sitemap も出さない）
+ */
+export function personLinkable(name: string): boolean {
+  return name.trim() !== '' && !name.includes('/') && name.length <= 100
+}
+
+export function personPath(kind: PersonKind, name: string): string {
+  return PERSON_PREFIX[kind] + encodeURIComponent(name)
+}
+
+export function personPageTitle(kind: PersonKind, name: string, total?: number): string {
+  const n = total ? `（${total}作品）` : ''
+  return kind === 'voice'
+    ? `${name}の出演アニメ一覧${n}｜演じたキャラクター・みんなの評価`
+    : `${name}制作のアニメ一覧${n}｜みんなの評価・続編希望`
+}
+
+/**
+ * 説明文。代表作（視聴者の多い順に3作品）を入れて、ページごとに中身の違う文にする。
+ * works は1ページ目の作品（credit = 演じたキャラクター）
+ */
+export function personPageDescription(
+  kind: PersonKind,
+  name: string,
+  total: number,
+  works: { title: string; watchersCount?: number; credit?: string }[],
+): string {
+  const top = [...works].sort((a, b) => (b.watchersCount ?? 0) - (a.watchersCount ?? 0)).slice(0, 3)
+  if (kind === 'voice') {
+    const picks = top.map((w) => `「${w.title}」${w.credit ? `${w.credit.split('、')[0]}役` : ''}`).join('、')
+    return summarize(
+      `声優・${name}の出演アニメ${total}作品の一覧。${picks ? picks + 'など。' : ''}` +
+        `演じたキャラクターと、続編希望・キレイに終わったのみんなの評価をまとめてチェック。`,
+      160,
+    )
+  }
+  const picks = top.map((w) => `「${w.title}」`).join('')
+  return summarize(
+    `アニメーション制作会社・${name}が手がけたアニメ${total}作品の一覧。${picks ? `代表作は${picks}など。` : ''}` +
+      `各作品の続編希望・キレイに終わったのみんなの評価と掲示板。`,
+    160,
+  )
+}
+
 export const TAGS_PAGE_TITLE = 'タグからアニメを探す'
 export const TAGS_PAGE_DESCRIPTION =
   '放送時期・原作/掲載誌・ジャンルのタグからアニメを探そう。みんなの評価を見て、語りたい作品の掲示板へ。続編を応援する1票も。'

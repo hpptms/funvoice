@@ -226,6 +226,17 @@ export interface StaffCredit {
   name: string
 }
 
+/** 声優・制作会社のページ（GET /api/people） */
+export interface Person {
+  kind: 'voice' | 'studio'
+  name: string
+  /** credit: 演じたキャラクター（声優のときだけ。複数なら「、」区切り） */
+  works: (Work & { credit?: string })[]
+  total: number
+  page: number
+  perPage: number
+}
+
 export interface CastCredit {
   character: string
   name: string
@@ -523,6 +534,8 @@ export const api = {
       body: JSON.stringify({ willAnnounce }),
     }),
   getActivity: () => request<{ items: Activity[] }>('/activity'),
+  getPerson: (kind: 'voice' | 'studio', name: string, page = 1) =>
+    request<Person>(`/people?kind=${kind}&name=${encodeURIComponent(name)}${page > 1 ? `&page=${page}` : ''}`),
   getFinales: () => request<{ ended: FinaleWork[]; upcoming: FinaleWork[] }>('/finales'),
   getSequels: () => request<{ sequels: SequelAchievement[] }>('/sequels'),
   listTags: () => request<{ tags: Tag[] }>('/tags'),

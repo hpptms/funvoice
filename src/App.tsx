@@ -10,6 +10,7 @@ import {
   LoungePage,
   MyPage,
   NotificationsPage,
+  PersonPage,
   RankingPage,
   SequelsPage,
   StaticPage,
@@ -52,6 +53,8 @@ export default function App() {
         <Route path="login" element={<AuthPage key="login" mode="login" />} />
         <Route path="mypage" element={<MyPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="voice-actors/:name" element={<PersonPage key="voice" kind="voice" />} />
+        <Route path="studios/:name" element={<PersonPage key="studio" kind="studio" />} />
         <Route path="finales" element={<FinalesPage />} />
         <Route path="sequels" element={<SequelsPage />} />
         <Route path="admin" element={<AdminPage />} />
