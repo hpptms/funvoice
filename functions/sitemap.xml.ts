@@ -34,6 +34,8 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   const urls = [
     url(`${origin}/`),
     url(`${origin}/tags`),
+    url(`${origin}/voice-actors`),
+    url(`${origin}/studios`),
     url(`${origin}/lounge`),
     ...['about', 'help', 'faq', 'terms', 'privacy', 'copyright', 'tokushoho', 'supporter', 'guidelines', 'news', 'contact'].map((p) => url(`${origin}/${p}`)),
     ...rankings,

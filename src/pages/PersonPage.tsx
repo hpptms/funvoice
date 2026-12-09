@@ -1,11 +1,11 @@
 import { Alert, Box, CircularProgress, Link, Pagination, Stack, Typography } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { Link as RouterLink, useParams, useSearchParams } from 'react-router-dom'
 import { api, ApiError, type Person } from '../api/client'
 import { Prompt } from '../components/Retro'
 import WorkCard from '../components/WorkCard'
-import { TAG_MIN_WORKS, personLinkable, personPageDescription, personPageTitle, type PersonKind } from '../../edge/seo'
+import { TAG_MIN_WORKS, peopleIndexPath, personLinkable, personPageDescription, personPageTitle, type PersonKind } from '../../edge/seo'
 import { takeInitialData, usePageMeta } from '../lib/pageMeta'
 import { useRetro } from '../lib/styleMode'
 import NotFoundPage from './NotFoundPage'
@@ -89,6 +89,10 @@ export default function PersonPage({ kind }: { kind: PersonKind }) {
           Annict
         </Link>
         （クレジットの名義ごとにまとめています）
+        {' ／ '}
+        <Link component={RouterLink} to={peopleIndexPath(kind)} color="inherit">
+          {kind === 'voice' ? '声優一覧' : '制作会社一覧'}
+        </Link>
       </Typography>
     </Stack>
   )

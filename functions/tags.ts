@@ -26,6 +26,8 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     title: TAGS_PAGE_TITLE,
     description: TAGS_PAGE_DESCRIPTION,
     canonical,
-    bodyHtml: shellHtml(`<h1>${TAGS_PAGE_TITLE}</h1>${sections}`),
+    bodyHtml: shellHtml(
+      `<h1>${TAGS_PAGE_TITLE}</h1><p><a href="/voice-actors">声優から探す</a> / <a href="/studios">制作会社から探す</a></p>${sections}`,
+    ),
   })
 }

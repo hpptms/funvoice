@@ -10,6 +10,8 @@ import {
   personPath,
   seasonLabelFromSlug,
   type PersonKind,
+  peopleIndexPath,
+  peopleIndexTitle,
 } from './seo'
 
 /** URLの2つ目の区切り（/voice-actors/<ここ>）を名前として読む。Pages Functions の params は日本語をデコードしないため自分でデコードする */
@@ -75,7 +77,8 @@ export async function renderPersonPage(ctx: CacheContext, kind: PersonKind): Pro
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'FunVoice', item: `${origin}/` },
-          { '@type': 'ListItem', position: 2, name: heading, item: canonical },
+          { '@type': 'ListItem', position: 2, name: peopleIndexTitle(kind).split('｜')[0], item: `${origin}${peopleIndexPath(kind)}` },
+          { '@type': 'ListItem', position: 3, name: heading, item: canonical },
         ],
       },
       kind === 'voice'

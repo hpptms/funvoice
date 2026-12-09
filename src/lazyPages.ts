@@ -15,6 +15,7 @@ export const RankingPage = lazyPage(() => import('./pages/RankingPage'))
 export const SupporterPage = lazyPage(() => import('./pages/SupporterPage'))
 export const LoungePage = lazyPage(() => import('./pages/LoungePage'))
 export const PersonPage = lazyPage(() => import('./pages/PersonPage'))
+export const PeopleIndexPage = lazyPage(() => import('./pages/PeopleIndexPage'))
 
 const LAZY_ROUTES: [RegExp, () => Promise<unknown>][] = [
   [/^\/works\/new\/?$/, AddWorkPage.preload],
@@ -30,6 +31,7 @@ const LAZY_ROUTES: [RegExp, () => Promise<unknown>][] = [
   [/^\/ranking(\/|$)/, RankingPage.preload],
   [/^\/supporter\/?$/, SupporterPage.preload],
   [/^\/(voice-actors|studios)\/[^/]+\/?$/, PersonPage.preload],
+  [/^\/(voice-actors|studios)\/?$/, PeopleIndexPage.preload],
   [/^\/lounge\/?$/, LoungePage.preload],
 ]
 

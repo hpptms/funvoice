@@ -37,7 +37,7 @@ const SWR_SECONDS = 600
  */
 export function cacheGroups(pathname: string): string[] | null {
   let m: RegExpMatchArray | null
-  if (/^\/api\/(works|tags|tags\/\d+|sitemap|rankings|finales|sequels|people)$/.test(pathname)) return ['all', 'works']
+  if (/^\/api\/(works|tags|tags\/\d+|sitemap|rankings|finales|sequels|people|people\/index)$/.test(pathname)) return ['all', 'works']
   // 通知の購読に使う公開鍵（人によって変わらない）
   if (pathname === '/api/push/key') return ['all']
   // トップの「最近の動き」（投票・書き込みで無効化）

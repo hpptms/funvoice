@@ -322,6 +322,21 @@ export function personPageDescription(
   )
 }
 
+/** 声優・制作会社の一覧ページ（/voice-actors・/studios） */
+export function peopleIndexPath(kind: PersonKind): string {
+  return PERSON_PREFIX[kind].slice(0, -1)
+}
+
+export function peopleIndexTitle(kind: PersonKind): string {
+  return kind === 'voice' ? '声優一覧｜出演アニメの多い順' : 'アニメ制作会社一覧｜制作作品の多い順'
+}
+
+export function peopleIndexDescription(kind: PersonKind, count: number): string {
+  return kind === 'voice'
+    ? `アニメに3作品以上出演している声優${count}人の一覧。名前から出演アニメと演じたキャラクター、みんなの評価（続編希望・キレイに終わった）を見られます。`
+    : `アニメを3作品以上制作したアニメーション制作会社${count}社の一覧。会社名から制作したアニメと、みんなの評価（続編希望・キレイに終わった）を見られます。`
+}
+
 export const TAGS_PAGE_TITLE = 'タグからアニメを探す'
 export const TAGS_PAGE_DESCRIPTION =
   '放送時期・原作/掲載誌・ジャンルのタグからアニメを探そう。みんなの評価を見て、語りたい作品の掲示板へ。続編を応援する1票も。'

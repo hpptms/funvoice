@@ -30,6 +30,10 @@ export default function TagsPage() {
         <Typography variant="h5" component="h1">
           {TAGS_PAGE_TITLE}
         </Typography>
+        <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
+          <Chip component={RouterLink} to="/voice-actors" clickable color="primary" variant="outlined" label="声優から探す" />
+          <Chip component={RouterLink} to="/studios" clickable color="primary" variant="outlined" label="制作会社から探す" />
+        </Stack>
       </Box>
       {KINDS.map((kind) => {
         const list = tags.filter((t) => t.kind === kind)

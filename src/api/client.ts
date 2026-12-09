@@ -85,6 +85,8 @@ export interface Work {
   series?: { name: string; works: RelatedWork[] }[]
   /** 同じ放送時期の人気作品 */
   seasonWorks?: RelatedWork[]
+  /** 同じ制作会社の人気作品（同じシリーズは除く） */
+  studioWorks?: { name: string; works: RelatedWork[] }
   /** 同じ放送時期の中での続編希望の順位 */
   seasonRank?: { rank: number; total: number }
   /** 紹介動画（YouTube）の情報。バックエンドが取得済みで、視聴できる動画の場合だけ */
@@ -227,6 +229,11 @@ export interface StaffCredit {
 }
 
 /** 声優・制作会社のページ（GET /api/people） */
+export interface PeopleIndex {
+  kind: 'voice' | 'studio'
+  people: { name: string; works: number }[]
+}
+
 export interface Person {
   kind: 'voice' | 'studio'
   name: string
@@ -534,6 +541,7 @@ export const api = {
       body: JSON.stringify({ willAnnounce }),
     }),
   getActivity: () => request<{ items: Activity[] }>('/activity'),
+  getPeopleIndex: (kind: 'voice' | 'studio') => request<PeopleIndex>(`/people/index?kind=${kind}`),
   getPerson: (kind: 'voice' | 'studio', name: string, page = 1) =>
     request<Person>(`/people?kind=${kind}&name=${encodeURIComponent(name)}${page > 1 ? `&page=${page}` : ''}`),
   getFinales: () => request<{ ended: FinaleWork[]; upcoming: FinaleWork[] }>('/finales'),

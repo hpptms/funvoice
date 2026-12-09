@@ -218,7 +218,7 @@ export function firstCardImage(works: ApiWork[]): string | undefined {
  */
 export function shellHtml(inner: string): string {
   return `<main class="fv-ssr" style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:monospace;line-height:1.7">` +
-    `<nav><a href="/">${SITE_NAME}</a> / <a href="/tags">タグ</a> / <a href="/ranking/sequel">ランキング</a></nav>${inner}</main>`
+    `<nav><a href="/">${SITE_NAME}</a> / <a href="/tags">タグ</a> / <a href="/voice-actors">声優</a> / <a href="/studios">制作会社</a> / <a href="/ranking/sequel">ランキング</a></nav>${inner}</main>`
 }
 
 /** 作品へのリンクの一覧（続編希望／キレイに終わった の票数付き） */
@@ -265,6 +265,10 @@ export interface ApiTag {
   kind: 'source' | 'genre' | 'season' | 'other'
   workCount?: number
 }
+export interface ApiPeopleIndex {
+  kind: 'voice' | 'studio'
+  people: { name: string; works: number }[]
+}
 export interface ApiWork {
   id: number
   title: string
@@ -297,6 +301,7 @@ export interface ApiWork {
   channels?: string[]
   series?: { name: string; works: ApiRelatedWork[] }[]
   seasonWorks?: ApiRelatedWork[]
+  studioWorks?: { name: string; works: ApiRelatedWork[] }
   seasonRank?: { rank: number; total: number }
   /** 紹介動画（YouTube）の情報。バックエンドが取得済みで、視聴できる動画の場合だけ */
   video?: { title: string; uploadDate: string; durationSec?: number }

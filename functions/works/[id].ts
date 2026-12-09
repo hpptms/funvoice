@@ -17,6 +17,7 @@ import {
   broadcastDateIso,
   broadcastDateLabel,
   mediaLabel,
+  seasonLabelFromSlug,
   personLinkable,
   personPath,
   type PersonKind,
@@ -195,6 +196,15 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     ? `<h2>同じ${escapeHtml(seasonTag.name)}のアニメ</h2>${workLinkList(work.seasonWorks)}`
     : ''
 
+  const studioWorks = work.studioWorks?.works.length
+    ? `<h2>${escapeHtml(work.studioWorks.name)}が制作したアニメ</h2>${workLinkList(
+        work.studioWorks.works.map((w) => ({ ...w, summary: seasonLabelFromSlug(w.seasonName) ?? undefined })),
+      )}` +
+      (personLinkable(work.studioWorks.name)
+        ? `<p><a href="${escapeHtml(personPath('studio', work.studioWorks.name))}">${escapeHtml(work.studioWorks.name)}制作のアニメ一覧</a></p>`
+        : '')
+    : ''
+
   const tagLinks = work.tags.map((t) => `<li><a href="${tagPath(t)}">#${escapeHtml(t.name)}</a></li>`).join('')
   const official = safeUrl(work.officialSiteUrl)
   const body = shellHtml(
@@ -231,7 +241,8 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
             .map((t) => `<li><a href="/threads/${t.id}">${escapeHtml(t.title)}</a>（${t.postCount}コメント）</li>`)
             .join('')}</ul>`
         : '') +
-      seasonWorks,
+      seasonWorks +
+      studioWorks,
   )
 
   return renderPage(env, request, {

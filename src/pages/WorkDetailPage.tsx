@@ -328,6 +328,22 @@ export default function WorkDetailPage() {
           </Link>
         </Window>
       )}
+      {work.studioWorks && work.studioWorks.works.length > 0 && (
+        <Window file="studio.txt" title={`${work.studioWorks.name}が制作したアニメ`}>
+          <RelatedWorks works={work.studioWorks.works} showSeason />
+          {personLinkable(work.studioWorks.name) && (
+            <Link
+              component={RouterLink}
+              to={personPath('studio', work.studioWorks.name)}
+              color="secondary"
+              sx={{ display: 'inline-block', mt: 1.5, fontSize: 14 }}
+            >
+              {retro ? '> ' : ''}
+              {work.studioWorks.name}制作のアニメをもっと見る
+            </Link>
+          )}
+        </Window>
+      )}
       {getAdminToken() && <AdminWorkControls work={work} />}
     </Stack>
   )
