@@ -229,6 +229,9 @@ export interface StaffCredit {
 }
 
 /** 声優・制作会社のページ（GET /api/people） */
+export type { TagSummary } from '../../edge/seo'
+import type { TagSummary } from '../../edge/seo'
+
 export interface PeopleIndex {
   kind: 'voice' | 'studio'
   people: { name: string; works: number }[]
@@ -541,6 +544,7 @@ export const api = {
       body: JSON.stringify({ willAnnounce }),
     }),
   getActivity: () => request<{ items: Activity[] }>('/activity'),
+  getTagSummary: (id: number) => request<TagSummary>(`/tags/${id}/summary`),
   getPeopleIndex: (kind: 'voice' | 'studio') => request<PeopleIndex>(`/people/index?kind=${kind}`),
   getPerson: (kind: 'voice' | 'studio', name: string, page = 1) =>
     request<Person>(`/people?kind=${kind}&name=${encodeURIComponent(name)}${page > 1 ? `&page=${page}` : ''}`),

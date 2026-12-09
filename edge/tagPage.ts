@@ -1,7 +1,7 @@
 // タグ別のアニメ一覧ページ（/season/2026-autumn・/tags/123）の共通処理
 import { escapeHtml, firstCardImage, renderPage, shellHtml, siteOrigin, type ApiTag, type ApiWorkList, type Env } from './lib'
 import { apiGet, type CacheContext } from './cache'
-import { TAG_MIN_WORKS, isSeasonName, rankingPath, rankingTitle, tagPageDescription, tagPageHeading, tagPageTitle, tagPath } from './seo'
+import { TAG_MIN_WORKS, isSeasonName, rankingPath, rankingTitle, tagPageDescription, tagPageHeading, tagPageTitle, tagPath, tagSummarySegments, type TagSummary } from './seo'
 
 /** 放送時期のURL名（2026-autumn）から放送時期タグを探す。バックエンドに繋がらないときは null（404 と区別する） */
 export async function findSeasonTag(ctx: CacheContext, label: string): Promise<ApiTag | undefined | null> {
@@ -25,7 +25,18 @@ export async function renderTagPage(ctx: CacheContext, tag: ApiTag): Promise<Res
   // 並び替え・ページ送り・絞り込みの追加は無数に組み合わせがあるので索引させない（リンクはたどらせる）
   const extra = [...url.searchParams.keys()].length > 0
 
-  const list = await apiGet<ApiWorkList>(ctx, `/api/works?tag=${tag.id}`)
+  const [list, summary] = await Promise.all([
+    apiGet<ApiWorkList>(ctx, `/api/works?tag=${tag.id}`),
+    apiGet<TagSummary>(ctx, `/api/tags/${tag.id}/summary`),
+  ])
+  // 紹介文（取れなければ省く）
+  const about = summary.data ? tagSummarySegments(tag, summary.data) : []
+  const aboutHtml = about.length
+    ? `<h2>${escapeHtml(tagPageHeading(tag).replace(/一覧$/, ''))}について</h2>` +
+      about
+        .map((line) => `<p>${line.map((x) => (x.href ? `<a href="${escapeHtml(x.href)}">${escapeHtml(x.text)}</a>` : escapeHtml(x.text))).join('')}</p>`)
+        .join('')
+    : ''
   if (!list.data) return unavailablePage(env, request, `${origin}${path}`)
   const works = list.data?.works ?? []
   const title = tagPageTitle(tag, list.data?.total)
@@ -81,7 +92,7 @@ export async function renderTagPage(ctx: CacheContext, tag: ApiTag): Promise<Res
     canonical: pageUrl,
     noindex: extra || thin,
     jsonLd,
-    bodyHtml: shellHtml(`<h1>${escapeHtml(tagPageHeading(tag))}</h1><p>${escapeHtml(description)}</p>${rankingLinks}<ul>${items}</ul>`),
+    bodyHtml: shellHtml(`<h1>${escapeHtml(tagPageHeading(tag))}</h1><p>${escapeHtml(description)}</p>${rankingLinks}<ul>${items}</ul>${aboutHtml}`),
     // 画面（WorksPage）が同じ一覧をもう一度取りに行かないよう、初期データとして埋め込む
     initialData: list.data && !extra ? { id: 'fv-initial-works', data: { tag: tag.id, list: list.data } } : undefined,
     preloadImage: list.data && !extra ? firstCardImage(list.data.works) : undefined,

@@ -11,6 +11,7 @@ import {
   tagPageDescription,
   tagPageHeading,
   tagPageTitle,
+  tagSummarySegments,
   tagPath,
   workPageTitle,
   normalizeOgQuery,
@@ -145,5 +146,29 @@ describe('タグのページの文言', () => {
     expect(tagPageHeading({ name: 'オリジナルアニメ', kind: 'source' })).toBe('オリジナルアニメ一覧')
     expect(tagPageHeading({ name: 'バトル', kind: 'genre' })).toBe('バトルのアニメ一覧')
     expect(tagPageTitle({ name: 'バトル', kind: 'genre' })).toBe('バトルのアニメ一覧｜みんなの評価・掲示板')
+  })
+})
+
+describe('タグのページの紹介文', () => {
+  const sum = {
+    total: 10,
+    media: [{ name: 'tv', count: 8 }, { name: 'movie', count: 2 }],
+    sources: [{ id: 4, name: '漫画原作', kind: 'source', count: 5 }, { id: 9, name: '小説原作', kind: 'source', count: 1 }],
+    studios: [{ name: 'OLM', count: 3 }, { name: 'A/B', count: 2 }],
+    topWorks: [{ id: 1, title: 'A' }],
+  }
+  const text = (lines: { text: string }[][]) => lines.map((l) => l.map((x) => x.text).join('')).join('\n')
+  it('放送時期は作品数・形態・原作・制作会社・注目作を並べ、1作品だけの項目や「/」入りの名前は省く', () => {
+    const lines = tagSummarySegments({ id: 23, name: '2026年秋', kind: 'season' }, sum)
+    expect(text(lines)).toBe(
+      '2026年秋のアニメは全10作品（TV 8・映画 2）。\n原作の内訳は漫画原作 5作品など。\n制作会社ではOLM（3作品）が多く手がけています。\n注目作は「A」など。',
+    )
+    expect(lines[2][1].href).toBe('/studios/OLM')
+    expect(lines[3][1].href).toBe('/works/1')
+  })
+  it('原作・掲載誌のタグでは原作の内訳を出さない', () => {
+    const lines = tagSummarySegments({ id: 1, name: '少年ジャンプ', kind: 'source' }, sum)
+    expect(text(lines)).toContain('少年ジャンプ原作のアニメは全10作品')
+    expect(text(lines)).not.toContain('原作の内訳')
   })
 })

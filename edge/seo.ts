@@ -270,6 +270,63 @@ export function tagPageDescription(tag: TagLike, total?: number): string {
   return `「${tag.name}」タグのアニメ${n}作品。${tail}`
 }
 
+/** タグのページの紹介文の元データ（GET /api/tags/:id/summary） */
+export interface TagSummary {
+  total: number
+  media: { name: string; count: number }[]
+  sources: { id: number; name: string; kind: string; count: number }[]
+  studios: { name: string; count: number }[]
+  topWorks: { id: number; title: string }[]
+}
+
+const MEDIA_SHORT: Record<string, string> = { tv: 'TV', movie: '映画', web: 'Web', ova: 'OVA', other: 'その他' }
+
+/** 紹介文の一片。href があればリンクにする（SSRのHTMLと画面の両方で使う） */
+export type TextSegment = { text: string; href?: string }
+
+/**
+ * タグのページの下に置く紹介文（作品数・放送形態・原作の内訳・制作会社・注目作）。
+ * 一覧だけの薄いページにしないための文章で、各タグ・制作会社・作品へのリンクも兼ねる
+ */
+export function tagSummarySegments(tag: TagLike & { id: number }, sum: TagSummary): TextSegment[][] {
+  if (sum.total <= 0) return []
+  const subject =
+    tag.kind === 'season'
+      ? `${tag.name}のアニメ`
+      : tag.kind === 'source' && tag.name === ORIGINAL_TAG
+        ? 'オリジナルアニメ'
+        : isMagazineTag(tag)
+          ? `${tag.name}原作のアニメ`
+          : tag.kind === 'source'
+            ? `${tag.name}のアニメ`
+            : `「${tag.name}」タグのアニメ`
+  const media = sum.media.map((m) => `${MEDIA_SHORT[m.name] ?? 'その他'} ${m.count}`).join('・')
+  const out: TextSegment[][] = [[{ text: `${subject}は全${sum.total}作品${sum.media.length > 1 ? `（${media}）` : ''}。` }]]
+
+  const join = <T,>(items: T[], seg: (x: T) => TextSegment[], tail: string): TextSegment[] =>
+    items.flatMap((x, i) => [...(i > 0 ? [{ text: '、' }] : []), ...seg(x)]).concat({ text: tail })
+
+  const sources = sum.sources.filter((x) => x.count >= 2).slice(0, 4)
+  if (tag.kind !== 'source' && sources.length) {
+    out.push([
+      { text: '原作の内訳は' },
+      ...join(sources, (x) => [{ text: x.name, href: tagPath(x) }, { text: ` ${x.count}作品` }], 'など。'),
+    ])
+  }
+  const studios = sum.studios.filter((x) => x.count >= 2 && personLinkable(x.name)).slice(0, 4)
+  if (studios.length) {
+    out.push([
+      { text: '制作会社では' },
+      ...join(studios, (x) => [{ text: x.name, href: personPath('studio', x.name) }, { text: `（${x.count}作品）` }], 'が多く手がけています。'),
+    ])
+  }
+  const top = sum.topWorks.slice(0, 3)
+  if (top.length) {
+    out.push([{ text: '注目作は' }, ...top.flatMap((w) => [{ text: `「${w.title}」`, href: `/works/${w.id}` }]), { text: 'など。' }])
+  }
+  return out
+}
+
 // ---- 声優・制作会社のページ（/voice-actors/名前・/studios/名前） ----
 
 export type PersonKind = 'voice' | 'studio'

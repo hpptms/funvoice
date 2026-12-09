@@ -24,6 +24,7 @@ import { TAG_KIND_LABEL, api, type Tag, type WorkList, type WorkSort } from '../
 import { Cursor, Prompt, RankingBanner } from '../components/Retro'
 import RecentActivity from '../components/RecentActivity'
 import TopNews from '../components/TopNews'
+import TagSummaryText from '../components/TagSummaryText'
 import LoungeCard from '../components/LoungeCard'
 import WorkCard from '../components/WorkCard'
 import {
@@ -370,6 +371,8 @@ export default function WorksPage({ baseTagId }: { baseTagId?: number }) {
           }}
         />
       )}
+
+      {pageTag && <TagSummaryText tag={pageTag} />}
 
       {/* 運営のお知らせ（トップだけ）。一覧の下なので、一覧の表示を遅らせない */}
       {!baseTagId && <TopNews />}
