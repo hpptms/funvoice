@@ -36,6 +36,7 @@ import {
   rankingTitle,
   seasonLabelFromSlug,
   tagPageDescription,
+  tagPageHeading,
   tagPageTitle,
   tagPath,
 } from '../../edge/seo'
@@ -152,11 +153,11 @@ export default function WorksPage({ baseTagId }: { baseTagId?: number }) {
     title: q
       ? `「${q}」の検索結果`
       : singleTag
-        ? tagPageTitle(singleTag.name)
+        ? tagPageTitle(singleTag, data?.total)
         : selectedTags.length
           ? selectedTags.map((t) => t.name).join(' × ')
           : undefined,
-    description: singleTag ? tagPageDescription(singleTag.name, data?.total) : undefined,
+    description: singleTag ? tagPageDescription(singleTag, data?.total) : undefined,
     // 作品が少ないタグのページは検索エンジンに載せない（edge/tagPage.ts と同じ条件）
     noindex: singleTag && data ? data.total < TAG_MIN_WORKS : undefined,
   })
@@ -172,7 +173,7 @@ export default function WorksPage({ baseTagId }: { baseTagId?: number }) {
         <Prompt>{pageTag ? `ls ./tags/${pageTag.name}` : './vote --sequel-or-complete'}</Prompt>
         <Typography variant="h5" component="h1" sx={{ fontSize: { xs: 22, md: 28 }, lineHeight: 1.5 }}>
           {/* スマホで「それと／も」のように語の途中で折り返さないよう、句ごとにまとめる */}
-          {(pageTag ? tagPageTitle(pageTag.name).split('｜')[0] : TOP_HEADING).split(' ').map((phrase, i) => (
+          {(pageTag ? tagPageHeading(pageTag) : TOP_HEADING).split(' ').map((phrase, i) => (
             <Fragment key={i}>
               {i > 0 && ' '}
               <Box component="span" sx={{ display: 'inline-block' }}>
@@ -185,7 +186,7 @@ export default function WorksPage({ baseTagId }: { baseTagId?: number }) {
         {/* トップの説明文はPC幅（lg以上）では1行で見せる。タグページの文は長さが変わるので折り返しのまま */}
         <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 13, whiteSpace: pageTag ? undefined : { lg: 'nowrap' } }}>
           {retro && '// '}
-          {pageTag ? tagPageDescription(pageTag.name, data?.total) : TOP_LEAD}
+          {pageTag ? tagPageDescription(pageTag, data?.total) : TOP_LEAD}
         </Typography>
         {/* トップのPC幅では、ランキング・下のリンクの右の空きに最近の投票・書き込みを出す */}
         <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 3 }}>

@@ -8,6 +8,9 @@ import {
   seasonLabelFromSlug,
   seasonSlug,
   sequelWord,
+  tagPageDescription,
+  tagPageHeading,
+  tagPageTitle,
   tagPath,
   workPageTitle,
   normalizeOgQuery,
@@ -128,5 +131,19 @@ describe('声優・制作会社のページ', () => {
     ])
     expect(d).toContain('「B」Y役、「A」X役')
     expect(d.length).toBeLessThanOrEqual(160)
+  })
+})
+
+describe('タグのページの文言', () => {
+  it('掲載誌・レーベルは「〜原作のアニメ一覧」にする', () => {
+    expect(tagPageHeading({ name: '少年ジャンプ', kind: 'source' })).toBe('少年ジャンプ原作のアニメ一覧')
+    expect(tagPageTitle({ name: '電撃文庫', kind: 'source' }, 150)).toBe('電撃文庫原作のアニメ一覧（150作品）｜アニメ化作品のみんなの評価・掲示板')
+    expect(tagPageDescription({ name: '少年ジャンプ', kind: 'source' }, 406)).toContain('「少年ジャンプ」で連載・刊行された作品が原作のアニメ406作品')
+  })
+  it('原作の種類・オリジナル・ジャンルはそのまま', () => {
+    expect(tagPageHeading({ name: '漫画原作', kind: 'source' })).toBe('漫画原作のアニメ一覧')
+    expect(tagPageHeading({ name: 'オリジナルアニメ', kind: 'source' })).toBe('オリジナルアニメ一覧')
+    expect(tagPageHeading({ name: 'バトル', kind: 'genre' })).toBe('バトルのアニメ一覧')
+    expect(tagPageTitle({ name: 'バトル', kind: 'genre' })).toBe('バトルのアニメ一覧｜みんなの評価・掲示板')
   })
 })

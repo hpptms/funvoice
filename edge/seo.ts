@@ -237,12 +237,37 @@ export function threadPageDescription(t: { title: string; workTitle: string; pos
  */
 export const TAG_MIN_WORKS = 3
 
-export function tagPageTitle(tagName: string): string {
-  return `${tagName}のアニメ一覧｜みんなの評価・掲示板`
+type TagLike = { name: string; kind: string }
+
+/** 原作の種類そのもののタグ（「漫画原作」など）。これ以外の source タグは掲載誌・レーベル */
+const ORIGIN_TYPE_TAGS = new Set(['漫画原作', 'ライトノベル原作', 'なろう原作', 'ゲーム原作', '小説原作'])
+const ORIGINAL_TAG = 'オリジナルアニメ'
+
+/** 掲載誌・レーベルのタグか（「少年ジャンプ」「電撃文庫」など） */
+function isMagazineTag(tag: TagLike): boolean {
+  return tag.kind === 'source' && tag.name !== ORIGINAL_TAG && !ORIGIN_TYPE_TAGS.has(tag.name)
 }
 
-export function tagPageDescription(tagName: string, total?: number): string {
-  return `「${tagName}」タグのアニメ${total ?? ''}作品。続編希望かキレイに終わったか、みんなの評価を一覧で。気になる作品の掲示板で語り合おう。`
+/** タグのページの見出し。掲載誌・レーベルは「少年ジャンプ原作のアニメ一覧」と検索されやすい言い方にする */
+export function tagPageHeading(tag: TagLike): string {
+  if (tag.kind === 'source' && tag.name === ORIGINAL_TAG) return 'オリジナルアニメ一覧'
+  if (isMagazineTag(tag)) return `${tag.name}原作のアニメ一覧`
+  return `${tag.name}のアニメ一覧`
+}
+
+export function tagPageTitle(tag: TagLike, total?: number): string {
+  const count = total ? `（${total}作品）` : ''
+  const suffix = isMagazineTag(tag) ? 'アニメ化作品のみんなの評価・掲示板' : 'みんなの評価・掲示板'
+  return `${tagPageHeading(tag)}${count}｜${suffix}`
+}
+
+export function tagPageDescription(tag: TagLike, total?: number): string {
+  const n = total ?? ''
+  const tail = '続編希望かキレイに終わったか、みんなの評価を一覧で。気になる作品の掲示板で語り合おう。'
+  if (tag.kind === 'source' && tag.name === ORIGINAL_TAG) return `原作のないオリジナルアニメ${n}作品。${tail}`
+  if (isMagazineTag(tag)) return `「${tag.name}」で連載・刊行された作品が原作のアニメ${n}作品（アニメ化作品）の一覧。${tail}`
+  if (tag.kind === 'source') return `${tag.name}のアニメ${n}作品。${tail}`
+  return `「${tag.name}」タグのアニメ${n}作品。${tail}`
 }
 
 // ---- 声優・制作会社のページ（/voice-actors/名前・/studios/名前） ----
