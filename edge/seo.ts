@@ -231,6 +231,12 @@ export function threadPageDescription(t: { title: string; workTitle: string; pos
   return summarize(`「${t.workTitle}」を語りたい人の掲示板「${t.title}」${t.postCount}コメント。${t.excerpt}`, 120)
 }
 
+/**
+ * タグ・放送時期のページを検索エンジンに載せる最低の作品数。これ未満のページは中身が薄いので
+ * sitemap に入れず noindex にする（作品へのリンクはたどらせる）
+ */
+export const TAG_MIN_WORKS = 3
+
 export function tagPageTitle(tagName: string): string {
   return `${tagName}のアニメ一覧｜みんなの評価・掲示板`
 }

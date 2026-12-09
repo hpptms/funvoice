@@ -26,7 +26,8 @@ export function usePageMeta({ title, description, noindex }: { title?: string; d
   useEffect(() => {
     document.title = pageTitle(title)
     setMeta('description', description ?? DEFAULT_DESCRIPTION)
-    setMeta('robots', noindex ? 'noindex, nofollow' : null)
+    // follow: 載せないページからでも、リンク先（作品ページなど）はたどってもらう（Pages Functions の出力と同じ）
+    setMeta('robots', noindex ? 'noindex, follow' : null)
   }, [title, description, noindex])
 }
 

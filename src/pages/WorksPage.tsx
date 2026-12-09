@@ -27,6 +27,7 @@ import TopNews from '../components/TopNews'
 import LoungeCard from '../components/LoungeCard'
 import WorkCard from '../components/WorkCard'
 import {
+  TAG_MIN_WORKS,
   TOP_HEADING,
   TOP_WORKS_PER_PAGE,
   TOP_LEAD,
@@ -156,6 +157,8 @@ export default function WorksPage({ baseTagId }: { baseTagId?: number }) {
           ? selectedTags.map((t) => t.name).join(' × ')
           : undefined,
     description: singleTag ? tagPageDescription(singleTag.name, data?.total) : undefined,
+    // 作品が少ないタグのページは検索エンジンに載せない（edge/tagPage.ts と同じ条件）
+    noindex: singleTag && data ? data.total < TAG_MIN_WORKS : undefined,
   })
   const pageCount = data ? Math.max(1, Math.ceil(data.total / data.perPage)) : 1
   // 放送時期のページ（/season/2026-autumn）なら、その時期のランキングへのリンクを出す

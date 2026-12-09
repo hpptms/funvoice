@@ -1,7 +1,7 @@
 // タグ別のアニメ一覧ページ（/season/2026-autumn・/tags/123）の共通処理
 import { escapeHtml, firstCardImage, renderPage, shellHtml, siteOrigin, type ApiTag, type ApiWorkList, type Env } from './lib'
 import { apiGet, type CacheContext } from './cache'
-import { isSeasonName, rankingPath, rankingTitle, tagPageDescription, tagPageTitle, tagPath } from './seo'
+import { TAG_MIN_WORKS, isSeasonName, rankingPath, rankingTitle, tagPageDescription, tagPageTitle, tagPath } from './seo'
 
 /** 放送時期のURL名（2026-autumn）から放送時期タグを探す。バックエンドに繋がらないときは null（404 と区別する） */
 export async function findSeasonTag(ctx: CacheContext, label: string): Promise<ApiTag | undefined | null> {
@@ -41,21 +41,45 @@ export async function renderTagPage(ctx: CacheContext, tag: ApiTag): Promise<Res
     .map((w) => `<li><a href="/works/${w.id}">${escapeHtml(w.title)}</a>（続編希望 ${w.tally.total.sequel} / キレイに終わった ${w.tally.total.complete}）</li>`)
     .join('')
 
+  const pageUrl = `${origin}${path}`
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'FunVoice', item: `${origin}/` },
-      { '@type': 'ListItem', position: 2, name: 'タグ', item: `${origin}/tags` },
-      { '@type': 'ListItem', position: 3, name: tag.name, item: `${origin}${path}` },
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'FunVoice', item: `${origin}/` },
+          { '@type': 'ListItem', position: 2, name: 'タグ', item: `${origin}/tags` },
+          { '@type': 'ListItem', position: 3, name: tag.name, item: pageUrl },
+        ],
+      },
+      // このページに並ぶ作品（1ページ目）
+      ...(works.length
+        ? [
+            {
+              '@type': 'ItemList',
+              name: title.split('｜')[0],
+              url: pageUrl,
+              numberOfItems: list.data.total,
+              itemListElement: works.map((w, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                url: `${origin}/works/${w.id}`,
+                name: w.title,
+              })),
+            },
+          ]
+        : []),
     ],
   }
+  // 作品が少ないページは中身が薄いので検索エンジンに載せない（sitemap にも入れない。sitemap.xml.ts）
+  const thin = list.data.total < TAG_MIN_WORKS
 
   return renderPage(env, request, {
     title,
     description,
-    canonical: `${origin}${path}`,
-    noindex: extra,
+    canonical: pageUrl,
+    noindex: extra || thin,
     jsonLd,
     bodyHtml: shellHtml(`<h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p>${rankingLinks}<ul>${items}</ul>`),
     // 画面（WorksPage）が同じ一覧をもう一度取りに行かないよう、初期データとして埋め込む
