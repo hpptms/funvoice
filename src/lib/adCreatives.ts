@@ -66,6 +66,25 @@ export const AD_CREATIVES: AdCreative[] = [
       height: 79,
     },
   },
+  {
+    name: 'u-next',
+    pc: {
+      href: 'https://t.afi-b.com/visit.php?a=W6892w-6232122Q&p=c1001812x',
+      img: 'https://www.afi-b.com/upload_image/6892-1419359126-3.gif',
+      pixel: 'https://t.afi-b.com/lead/W6892w/c1001812x/6232122Q',
+      alt: 'U-NEXT',
+      width: 250,
+      height: 250,
+    },
+    sp: {
+      href: 'https://t.afi-b.com/visit.php?a=W6892w-g232138b&p=c1001812x',
+      img: 'https://www.afi-b.com/upload_image/6892-1422246792-3.gif',
+      pixel: 'https://t.afi-b.com/lead/W6892w/c1001812x/g232138b',
+      alt: 'U-NEXT',
+      width: 320,
+      height: 50,
+    },
+  },
 ]
 
 export function pickCreative(): AdCreative | undefined {
