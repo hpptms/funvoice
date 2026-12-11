@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { afterPageLoad } from './afterPageLoad'
+import { afterPageSettled } from './afterPageLoad'
 import { installCollectRewrite } from './collectRewrite'
 
 // Google タグマネージャー（GA4 は GTM のコンテナ内で設定する）。
@@ -40,14 +40,14 @@ export function initAnalytics() {
   installCollectRewrite(collectBase)
   dl.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
   // gtm.js（約180KB）は画面の表示に必要な通信（JS・画像）と回線を取り合い、スマホの LCP を大きく遅らせるため、
-  // ページの読み込みが終わって手が空いてから読み込む。それまでの page_view は dataLayer に溜まり、読み込み後にまとめて送られる
+  // ページの表示が落ち着いてから（最初の操作か、読み込みの3秒後）読み込む。それまでの page_view は dataLayer に溜まり、読み込み後にまとめて送られる
   const load = () => {
     const s = document.createElement('script')
     s.async = true
     s.src = GTM_SRC
     document.head.appendChild(s)
   }
-  afterPageLoad(load)
+  afterPageSettled(load, 3000, true)
 }
 
 // ページのタイトルはデータ取得後に usePageMeta が書き換えるので、少し待ってから送る

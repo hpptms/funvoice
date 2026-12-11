@@ -18,7 +18,7 @@ export function Cursor() {
         ml: 0.5,
         verticalAlign: '-0.12em',
         bgcolor: 'success.main',
-        animation: 'fv-blink 1s steps(1) infinite',
+        animation: 'fv-blink 1s linear infinite',
         '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
       }}
     />
@@ -211,7 +211,7 @@ export function RankingBanner({
       <Box component="span" sx={{ minWidth: 0 }}>
         {children}
       </Box>
-      <Box component="span" aria-hidden sx={{ flexShrink: 0, ...(retro && { animation: 'fv-blink 1s steps(1) infinite', [reduced]: { animation: 'none' } }) }}>
+      <Box component="span" aria-hidden sx={{ flexShrink: 0, ...(retro && { animation: 'fv-blink 1s linear infinite', [reduced]: { animation: 'none' } }) }}>
         {retro ? '▶▶' : '›'}
       </Box>
     </Box>

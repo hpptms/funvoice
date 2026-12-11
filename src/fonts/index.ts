@@ -8,7 +8,7 @@
  *    フォントをブラウザのキャッシュに先読みする（画面には適用しないので、表示中に文字が切り替わってずれることはない）
  *  - 2回目以降：キャッシュ済みなので、描画前にCSSを読み込んで最初からフォントで表示する
  */
-import { afterPageLoad } from '../lib/afterPageLoad'
+import { afterPageSettled } from '../lib/afterPageLoad'
 
 const CACHED_KEY = 'fv_fonts_cached'
 
@@ -34,7 +34,8 @@ export function applyFonts(): Promise<unknown> {
 export function setupFonts(retro: boolean): Promise<unknown> {
   if (!retro) return Promise.resolve()
   if (isCached()) return applyFonts()
-  afterPageLoad(() => {
+  // 次回用の先読み（数百KB）なので急がない。表示が終わってから（読み込みの5秒後）
+  afterPageSettled(() => {
     import('./warmup')
       .then((m) => m.warmFonts())
       .then(() => {
@@ -45,6 +46,6 @@ export function setupFonts(retro: boolean): Promise<unknown> {
         }
       })
       .catch(() => {})
-  })
+  }, 5000)
   return Promise.resolve()
 }

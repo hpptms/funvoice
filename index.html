@@ -38,8 +38,18 @@
         .fv-boot { padding: 12px 24px; }
         .fv-boot img { width: 32px; height: 32px; }
       }
+      /* トップの見出し・説明文の仮表示（functions/index.ts）。src/pages/WorksPage.tsx・theme.ts（レトロ表示）と同じ位置・大きさ */
+      .fv-boot-hero { box-sizing: border-box; max-width: 1200px; margin: 0 auto; padding: 24px 16px 0; color: #141414; font-family: "M PLUS 1 Code", "Osaka-Mono", "MS Gothic", monospace; }
+      .fv-bh-p { font-size: 13px; line-height: 1.5; margin-bottom: 4px; color: #5a574d; }
+      .fv-bh-p span { color: #0f7a35; }
+      .fv-bh-h { font-family: "DotGothic16", "M PLUS 1 Code", monospace; font-size: 22px; line-height: 1.5; }
+      .fv-bh-h span { display: inline-block; }
+      .fv-bh-l { margin-top: 4px; font-size: 13px; line-height: 1.5; }
+      @media (min-width: 600px) { .fv-boot-hero { padding: 24px 24px 0; } }
+      @media (min-width: 900px) { .fv-bh-h { font-size: 28px; } }
+      @media (min-width: 1200px) { .fv-bh-l { white-space: nowrap; } }
     </style>
-    <noscript><style>.fv-ssr { visibility: visible; animation: none; } .fv-boot { display: none; }</style></noscript>
+    <noscript><style>.fv-ssr { visibility: visible; animation: none; } .fv-boot, .fv-boot-hero { display: none; }</style></noscript>
   </head>
   <body>
     <div id="root"><div class="fv-boot" aria-hidden="true"><img src="/logo-64.png" alt="" width="32" height="32" fetchpriority="high" /></div></div>

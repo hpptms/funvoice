@@ -233,7 +233,7 @@ export default function Layout() {
         </Toolbar>
       </AppBar>
 
-      <Container maxWidth="lg" sx={{ py: 3, pt: isTop ? 3 : 1.5, flex: 1 }}>
+      <Container component="main" maxWidth="lg" sx={{ py: 3, pt: isTop ? 3 : 1.5, flex: 1 }}>
         {/* トップ以外のページには、左上に控えめな「戻る」ボタンを出す */}
         {!isTop && <BackButton />}
         {/* 遅延読み込みのページへ移動したとき、読み込み中もヘッダー・フッターは表示したままにする */}

@@ -56,7 +56,7 @@ const retroTheme = createTheme({
           background: theme.vars!.palette.primary.main,
           color: theme.vars!.palette.primary.contrastText,
         },
-        '@keyframes fv-blink': { '50%': { opacity: 0 } },
+        '@keyframes fv-blink': { '0%, 49.9%': { opacity: 1 }, '50%, 100%': { opacity: 0 } },
       }),
     },
     MuiPaper: {

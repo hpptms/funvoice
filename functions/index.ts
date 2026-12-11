@@ -52,7 +52,14 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   const items = works
     .map((w) => `<li><a href="/works/${w.id}">${escapeHtml(w.title)}</a>（続編希望 ${w.tally.total.sequel} / キレイに終わった ${w.tally.total.complete}）</li>`)
     .join('')
-  const body = shellHtml(
+  // React の画面が出るまでの仮表示（見出しと説明文）。JSを待たずに説明文が描かれるので、スマホの LCP が早くなる。
+  // 位置・文字の大きさは画面（WorksPage・レトロ表示）と同じにしてある（index.html の .fv-boot-hero）。
+  // h1 は検索エンジン向けの本文（.fv-ssr）にあるので、ここは div にして見出しを重複させない
+  const hero =
+    `<div class="fv-boot-hero" aria-hidden="true"><div class="fv-bh-p"><span>funvoice@anime</span>:~$ ./vote --sequel-or-complete</div>` +
+    `<div class="fv-bh-h">${TOP_HEADING.split(' ').map((p) => `<span>${escapeHtml(p)}</span>`).join(' ')}</div>` +
+    `<div class="fv-bh-l">// ${escapeHtml(TOP_LEAD)}</div></div>`
+  const body = hero + shellHtml(
     `<h1>${escapeHtml(TOP_HEADING)}</h1><p>${escapeHtml(TOP_LEAD)}</p>` +
       `<p><a href="${rankingPath('sequel')}">${rankingTitle('sequel')}</a> / <a href="${rankingPath('complete')}">${rankingTitle('complete')}</a></p>` +
       (seasonTag
