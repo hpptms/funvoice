@@ -10,8 +10,7 @@ import {
   workLinkList,
   youtubeThumbnailUrl,
   type ApiWork,
-  type Env,
-} from '../../edge/lib'
+  type Env, headOf } from '../../edge/lib'
 import { apiGet } from '../../edge/cache'
 import {
   broadcastDateIso,
@@ -260,3 +259,5 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     initialData: { id: 'fv-initial-work', data: work },
   })
 }
+
+export const onRequestHead = headOf(onRequestGet)

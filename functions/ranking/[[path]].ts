@@ -1,7 +1,7 @@
 // /ranking/sequel（2期が見たいアニメランキング）・/ranking/complete（キレイに終わったアニメランキング）
 // /ranking/sequel/2026-autumn など放送時期別。/ranking は /ranking/sequel へ転送する
 // /ranking/voice-actors/2026（年別の声優ランキング。/ranking/voice-actors は今年へ転送）・/ranking/popular（よく見られている作品）
-import { escapeHtml, renderPage, shellHtml, siteOrigin, type ApiRanking, type Env } from '../../edge/lib'
+import { escapeHtml, renderPage, shellHtml, siteOrigin, type ApiRanking, type Env, headOf } from '../../edge/lib'
 import { apiGet } from '../../edge/cache'
 import { rankingLinksHtml, renderPopularRanking, renderVoiceRanking } from '../../edge/statsRanking'
 import {
@@ -111,3 +111,5 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
 function jstYear(): number {
   return new Date(Date.now() + 9 * 3600 * 1000).getUTCFullYear()
 }
+
+export const onRequestHead = headOf(onRequestGet)

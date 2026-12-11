@@ -1,7 +1,7 @@
 // /  トップ（作品一覧）。
 // タグ1つだけの一覧（以前の /?tag=N）は、タグ別ページ（/season/2026-autumn・/tags/N）へ 301 で転送する
 import { NEWS, newsDateLabel } from '../edge/news'
-import { escapeHtml, firstCardImage, renderPage, shellHtml, siteOrigin, type ApiTag, type ApiWorkList, type Env } from '../edge/lib'
+import { escapeHtml, firstCardImage, renderPage, shellHtml, siteOrigin, type ApiTag, type ApiWorkList, type Env, headOf } from '../edge/lib'
 import { apiGet } from '../edge/cache'
 import {
   DEFAULT_DESCRIPTION,
@@ -93,3 +93,5 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
 
   return renderPage(env, request, { canonical: `${origin}/`, noindex, jsonLd, bodyHtml: body, initialData, preloadImage: initialData ? firstCardImage(works) : undefined })
 }
+
+export const onRequestHead = headOf(onRequestGet)

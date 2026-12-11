@@ -1,4 +1,4 @@
-import { siteOrigin, type Env } from '../edge/lib'
+import { siteOrigin, type Env, headOf } from '../edge/lib'
 
 export const onRequestGet: PagesFunction<Env> = ({ request, env }) => {
   const origin = siteOrigin(env, request)
@@ -8,3 +8,5 @@ export const onRequestGet: PagesFunction<Env> = ({ request, env }) => {
     headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' },
   })
 }
+
+export const onRequestHead = headOf(onRequestGet)

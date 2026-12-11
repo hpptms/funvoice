@@ -1,5 +1,5 @@
 // /sequels  FunVoice で続編希望の声があった作品の続編決定（記録が少ないうちは検索エンジンに載せない）
-import { escapeHtml, renderPage, shellHtml, siteOrigin, type ApiRelatedWork, type Env } from '../edge/lib'
+import { escapeHtml, renderPage, shellHtml, siteOrigin, type ApiRelatedWork, type Env, headOf } from '../edge/lib'
 import { apiGet } from '../edge/cache'
 import { SEQUELS_DESCRIPTION, SEQUELS_MIN_ITEMS, SEQUELS_TITLE } from '../edge/seo'
 
@@ -42,3 +42,5 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     initialData: { id: 'fv-initial-sequels', data },
   })
 }
+
+export const onRequestHead = headOf(onRequestGet)

@@ -6,8 +6,7 @@ import {
   siteOrigin,
   type ApiPostPage,
   type ApiThread,
-  type Env,
-} from '../../edge/lib'
+  type Env, headOf } from '../../edge/lib'
 import { apiGet } from '../../edge/cache'
 import { THREAD_MIN_POSTS, threadPageDescription, threadPageTitle } from '../../edge/seo'
 import { maskSpoilers } from '../../edge/spoiler'
@@ -119,3 +118,5 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     initialData: page === 1 && !sort && postsRes.data ? { id: 'fv-initial-thread', data: { thread, posts: postsRes.data } } : undefined,
   })
 }
+
+export const onRequestHead = headOf(onRequestGet)

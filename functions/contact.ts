@@ -1,4 +1,4 @@
-import { renderPage, shellHtml, siteOrigin, type Env } from '../edge/lib'
+import { renderPage, shellHtml, siteOrigin, type Env, headOf } from '../edge/lib'
 
 export const onRequestGet: PagesFunction<Env> = ({ request, env }) =>
   renderPage(env, request, {
@@ -7,3 +7,5 @@ export const onRequestGet: PagesFunction<Env> = ({ request, env }) =>
     canonical: `${siteOrigin(env, request)}/contact`,
     bodyHtml: shellHtml('<h1>お問い合わせ</h1><p>お問い合わせ・削除依頼のフォームです。</p>'),
   })
+
+export const onRequestHead = headOf(onRequestGet)

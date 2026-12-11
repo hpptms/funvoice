@@ -1,5 +1,5 @@
 // /tags/123  タグ別のアニメ一覧（原作・掲載誌・ジャンルなど）。放送時期タグは /season/… へ転送する
-import { siteOrigin, type ApiTag, type Env } from '../../edge/lib'
+import { siteOrigin, type ApiTag, type Env, headOf } from '../../edge/lib'
 import { apiGet } from '../../edge/cache'
 import { notFoundTag, renderTagPage } from '../../edge/tagPage'
 import { tagPath } from '../../edge/seo'
@@ -16,3 +16,5 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   if (path !== `/tags/${id}`) return Response.redirect(`${origin}${path}${new URL(request.url).search}`, 301)
   return renderTagPage(ctx, tag)
 }
+
+export const onRequestHead = headOf(onRequestGet)

@@ -1,5 +1,5 @@
 // /lounge  雑談掲示板（作品に紐づかないトピックの一覧）
-import { escapeHtml, renderPage, shellHtml, siteOrigin, type Env } from '../edge/lib'
+import { escapeHtml, renderPage, shellHtml, siteOrigin, type Env, headOf } from '../edge/lib'
 import { apiGet } from '../edge/cache'
 import { LOUNGE_DESCRIPTION, LOUNGE_LEAD, LOUNGE_TITLE, loungeThin } from '../edge/seo'
 import { maskSpoilers } from '../edge/spoiler'
@@ -57,3 +57,5 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     initialData: { id: 'fv-initial-lounge', data },
   })
 }
+
+export const onRequestHead = headOf(onRequestGet)

@@ -424,3 +424,12 @@ export function renderStaticPage(env: Env, request: Request, slug: StaticSlug): 
     ),
   })
 }
+
+// Pages Functions は onRequestGet だけだと HEAD が SPA フォールバックに落ち、404 になる（リンクチェッカー等が404と判断する）。
+// 各ページで `export const onRequestHead = headOf(onRequestGet)` として、GET と同じステータス・ヘッダで本文なしを返す
+export function headOf(get: PagesFunction<Env>): PagesFunction<Env> {
+  return async (ctx) => {
+    const res = await get(ctx)
+    return new Response(null, res)
+  }
+}

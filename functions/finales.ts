@@ -1,5 +1,5 @@
 // /finales  今週最終回のアニメ（最終回を迎えた作品・まもなく最終回の作品）
-import { escapeHtml, firstCardImage, renderPage, shellHtml, siteOrigin, type ApiWork, type Env } from '../edge/lib'
+import { escapeHtml, firstCardImage, renderPage, shellHtml, siteOrigin, type ApiWork, type Env, headOf } from '../edge/lib'
 import { apiGet } from '../edge/cache'
 import { FINALES_DESCRIPTION, FINALES_TITLE, broadcastTimeLabel, currentSeasonName, rankingPath, rankingTitle } from '../edge/seo'
 
@@ -51,3 +51,5 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     initialData: { id: 'fv-initial-finales', data },
   })
 }
+
+export const onRequestHead = headOf(onRequestGet)

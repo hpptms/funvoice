@@ -1,5 +1,5 @@
 // /tags  タグ一覧
-import { escapeHtml, renderPage, shellHtml, siteOrigin, type ApiTag, type Env } from '../edge/lib'
+import { escapeHtml, renderPage, shellHtml, siteOrigin, type ApiTag, type Env, headOf } from '../edge/lib'
 import { apiGet } from '../edge/cache'
 import { unavailablePage } from '../edge/tagPage'
 import { TAGS_PAGE_DESCRIPTION, TAGS_PAGE_TITLE, tagPath } from '../edge/seo'
@@ -31,3 +31,5 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     ),
   })
 }
+
+export const onRequestHead = headOf(onRequestGet)

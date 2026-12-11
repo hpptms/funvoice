@@ -1,6 +1,6 @@
 // /sitemap.xml  検索エンジンに載せるページの一覧。
 // 作品はバックエンドが「載せる作品」（票・コメントのある作品、今期・前期の作品、人気作品）だけを返す
-import { escapeHtml, siteOrigin, workImageUrl, type ApiTag, type Env } from '../edge/lib'
+import { escapeHtml, siteOrigin, workImageUrl, type ApiTag, type Env, headOf } from '../edge/lib'
 import { apiGet } from '../edge/cache'
 import { LOUNGE_MIN_THREADS, POPULAR_MIN_WORKS, POPULAR_PATH, RANKING_MIN_WORKS, SEQUELS_MIN_ITEMS, voiceRankingPath, TAG_MIN_WORKS, personLinkable, personPath, rankingPath, tagPath, type PersonKind, type RankingKind } from '../edge/seo'
 
@@ -62,3 +62,5 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
   })
 }
+
+export const onRequestHead = headOf(onRequestGet)

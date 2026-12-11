@@ -2,7 +2,7 @@
 // - 他のサイトの iframe に表示できるよう、このパスだけ frame-ancestors を許可する（サイトの他のページは 'none' のまま）
 // - スクリプトは一切入れない（CSP で禁止）。投票は作品ページを新しいタブで開いてしてもらう
 // - 検索エンジンには載せない（作品ページが正）
-import { escapeHtml, siteOrigin, type Env } from '../../../edge/lib'
+import { escapeHtml, siteOrigin, type Env, headOf } from '../../../edge/lib'
 import { apiGet } from '../../../edge/cache'
 
 interface EmbedWork {
@@ -64,3 +64,5 @@ function page(body: string): string {
 .f{display:flex;justify-content:space-between;align-items:center;font-size:13px}.b{color:var(--p);font-weight:700}.logo{color:var(--sub);font-size:12px}
 </style></head><body>${body}</body></html>`
 }
+
+export const onRequestHead = headOf(onRequestGet)
