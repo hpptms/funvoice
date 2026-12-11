@@ -113,9 +113,11 @@ function useSlide(hidden: boolean) {
 
 /** iPhone のホームバーなどに重ならないよう、画面下の安全領域の分も空ける */
 const SAFE_BOTTOM = 'env(safe-area-inset-bottom, 0px)'
+/** スマホの広告と画面の下端との隙間（px）。下端に接していると iOS の Safari がアドレスバーのまわりを広告の色で塗るので、少し浮かせる */
+const FLOAT_GAP = 8
 
 /**
- * スマホ・タブレット用: 画面の一番下に固定して出すバナー（320x50 など）。
+ * スマホ・タブレット用: 画面の下に浮かせて出すバナー（320x50 など）。
  * 下へスクロールしている間は引っ込め、上へ戻したときにまた出す。
  * ページの末尾（フッター）が広告に隠れないよう、同じ高さの余白もページの最後に入れる。
  */
@@ -131,31 +133,36 @@ export function BottomAd() {
   if (!active || !ad) return null
   return (
     <>
-      <Box aria-hidden sx={{ height: `calc(${ad.sp.height}px + ${SAFE_BOTTOM})` }} />
+      {/* ページの末尾（フッター）が広告に隠れないよう、広告と下の隙間の分だけ余白を足す */}
+      <Box aria-hidden sx={{ height: `calc(${ad.sp.height + FLOAT_GAP * 2}px + ${SAFE_BOTTOM})` }} />
       <Box
         component="aside"
         aria-label="広告"
         sx={{
+          // 画面幅いっぱいの帯にせず、バナーだけを画面の下に浮かせる
           position: 'fixed',
           left: 0,
           right: 0,
-          bottom: 0,
+          mx: 'auto',
+          width: 'fit-content',
+          bottom: `calc(${FLOAT_GAP}px + ${SAFE_BOTTOM})`,
           zIndex: (t) => t.zIndex.appBar - 1,
-          display: gone ? 'none' : 'flex',
-          justifyContent: 'center',
+          display: gone ? 'none' : 'block',
+          lineHeight: 0,
           bgcolor: 'background.paper',
-          // レトロはカードと同じ太い黒線で区切る
-          borderTop: retro ? 2 : 1,
-          borderColor: 'divider',
-          pb: SAFE_BOTTOM,
-          transform: offscreen ? 'translateY(calc(100% + 2px))' : 'none',
+          overflow: 'hidden',
+          // レトロはカードと同じ黒い太枠＋ずらした影、シンプルは角丸＋やわらかい影
+          ...(retro
+            ? { border: 2, borderColor: 'divider', boxShadow: '4px 4px 0 #141414' }
+            : { borderRadius: 2, boxShadow: '0 4px 16px rgba(0, 0, 0, 0.22)' }),
+          transform: offscreen ? `translateY(calc(100% + ${FLOAT_GAP + 8}px + ${SAFE_BOTTOM}))` : 'none',
           transition: `transform ${SLIDE_MS}ms ease`,
           '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
         }}
         // 引っ込めている間は読み上げ・キーボード操作の対象からも外す
         inert={offscreen || undefined}
       >
-        <Box sx={{ position: 'relative', height: ad.sp.height, overflow: 'hidden' }}>
+        <Box sx={{ position: 'relative', height: ad.sp.height }}>
           <Banner ad={ad.sp} />
         </Box>
       </Box>
