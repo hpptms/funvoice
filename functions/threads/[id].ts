@@ -9,7 +9,7 @@ import {
   type Env,
 } from '../../edge/lib'
 import { apiGet } from '../../edge/cache'
-import { threadPageDescription, threadPageTitle } from '../../edge/seo'
+import { THREAD_MIN_POSTS, threadPageDescription, threadPageTitle } from '../../edge/seo'
 import { maskSpoilers } from '../../edge/spoiler'
 
 export const onRequestGet: PagesFunction<Env> = async (ctx) => {
@@ -108,8 +108,8 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     title: threadPageTitle(thread.title, thread.workTitle),
     description,
     canonical,
-    // 並び替え表示は同じ内容の重複になるので索引させない
-    noindex: !!sort && sort !== 'asc',
+    // 並び替え表示は同じ内容の重複になるので索引させない。返信のないトピックも中身が薄いので載せない
+    noindex: (!!sort && sort !== 'asc') || thread.postCount < THREAD_MIN_POSTS,
     ogType: 'article',
     // SNS で共有したときは、作品のカード画像（作品名と票の割合）
     // 雑談掲示板はサイト全体の画像

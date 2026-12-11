@@ -1,7 +1,7 @@
 // /lounge  雑談掲示板（作品に紐づかないトピックの一覧）
 import { escapeHtml, renderPage, shellHtml, siteOrigin, type Env } from '../edge/lib'
 import { apiGet } from '../edge/cache'
-import { LOUNGE_DESCRIPTION, LOUNGE_LEAD, LOUNGE_TITLE } from '../edge/seo'
+import { LOUNGE_DESCRIPTION, LOUNGE_LEAD, LOUNGE_TITLE, loungeThin } from '../edge/seo'
 import { maskSpoilers } from '../edge/spoiler'
 
 interface LoungeThreads {
@@ -32,7 +32,8 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     title: LOUNGE_TITLE,
     description: LOUNGE_DESCRIPTION,
     canonical,
-    noindex: new URL(request.url).search.length > 1,
+    // 返信のあるトピックが少ないうちは中身が薄いので載せない
+    noindex: new URL(request.url).search.length > 1 || loungeThin(data.threads),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [

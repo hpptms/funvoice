@@ -219,6 +219,20 @@ export const LOUNGE_LEAD =
 export const LOUNGE_DESCRIPTION =
   '作品を問わずアニメの話ができる雑談掲示板。「このアニメはどの配信サービスで見られる？」など配信情報の交換も。誰でもトピックを立てられます。'
 
+/**
+ * 掲示板のトピックを検索エンジンに載せる最低のコメント数（最初の書き込みを含む）。
+ * 返信のないトピックは中身が薄いので sitemap に入れず noindex にする（backend の sitemap も同じ値）
+ */
+export const THREAD_MIN_POSTS = 2
+
+/** 雑談掲示板の一覧を載せる最低のトピック数（THREAD_MIN_POSTS を満たすもの）。backend の sitemap も同じ値 */
+export const LOUNGE_MIN_THREADS = 3
+
+/** 雑談掲示板の一覧（1ページ目）を noindex にするか */
+export function loungeThin(threads: { postCount: number }[]): boolean {
+  return threads.filter((t) => t.postCount >= THREAD_MIN_POSTS).length < LOUNGE_MIN_THREADS
+}
+
 /** 雑談掲示板のトピック（作品に紐づかない）は workTitle が空 */
 export function threadPageTitle(threadTitle: string, workTitle: string): string {
   if (!workTitle) return `${threadTitle}｜アニメの雑談掲示板`

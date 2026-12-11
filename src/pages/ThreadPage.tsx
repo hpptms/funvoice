@@ -30,7 +30,7 @@ import PostForm, { type PostInput } from '../components/bbs/PostForm'
 import PostItem from '../components/bbs/PostItem'
 import { Prompt, Window } from '../components/Retro'
 import { formatDateTime } from '../lib/format'
-import { threadPageDescription, threadPageTitle } from '../../edge/seo'
+import { THREAD_MIN_POSTS, threadPageDescription, threadPageTitle } from '../../edge/seo'
 import { takeInitialData, usePageMeta } from '../lib/pageMeta'
 import { useRetro } from '../lib/styleMode'
 
@@ -79,7 +79,7 @@ export default function ThreadPage() {
   usePageMeta({
     title: thread ? threadPageTitle(thread.title, thread.workTitle) : undefined,
     description: thread ? threadPageDescription(thread) : undefined,
-    noindex: sort !== 'asc',
+    noindex: sort !== 'asc' || (!!thread && thread.postCount < THREAD_MIN_POSTS),
   })
 
   // ---- 評価 ----
