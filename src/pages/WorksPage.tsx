@@ -33,8 +33,11 @@ import {
   TOP_WORKS_PER_PAGE,
   TOP_LEAD,
   isSeasonName,
+  POPULAR_PATH,
+  POPULAR_TITLE,
   rankingPath,
   rankingTitle,
+  voiceRankingPath,
   seasonLabelFromSlug,
   tagPageDescription,
   tagPageHeading,
@@ -193,17 +196,40 @@ export default function WorksPage({ baseTagId }: { baseTagId?: number }) {
         <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 3 }}>
         <Box sx={{ flexShrink: 0, maxWidth: '100%' }}>
         {(isSeasonName(season) || !baseTagId) && (
-          <Stack direction="row" useFlexGap sx={{ mt: 2, mb: 0.5, gap: 2, flexWrap: 'wrap' }}>
+          // トップは4つを2列×2段に並べる（スマホは短い名前にして画面の幅に収める）。放送時期のページは2つを横に並べる
+          <Box
+            sx={
+              baseTagId
+                ? { display: 'flex', flexWrap: 'wrap', gap: 2, mt: 2, mb: 0.5 }
+                : { display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(2, max-content)' }, gap: { xs: 1.5, sm: 2 }, mt: 2, mb: 0.5 }
+            }
+          >
             {(['sequel', 'complete'] as const).map((kind) => (
               <RankingBanner
                 key={kind}
                 to={rankingPath(kind, isSeasonName(season) ? season : undefined)}
                 color={kind === 'sequel' ? 'primary' : 'secondary'}
+                compact={!baseTagId}
               >
-                {rankingTitle(kind, isSeasonName(season) ? season : undefined)}
+                {baseTagId ? (
+                  rankingTitle(kind, isSeasonName(season) ? season : undefined)
+                ) : (
+                  <ShortLabel short={kind === 'sequel' ? '2期が見たい' : 'キレイに終わった'} long={rankingTitle(kind)} />
+                )}
               </RankingBanner>
             ))}
-          </Stack>
+            {/* 書き込みがなくても成り立つ自動集計のランキング（トップだけ） */}
+            {!baseTagId && (
+              <>
+                <RankingBanner to={POPULAR_PATH} color="success" compact>
+                  <ShortLabel short="よく見られている" long={POPULAR_TITLE} />
+                </RankingBanner>
+                <RankingBanner to={voiceRankingPath()} color="warning" compact>
+                  <ShortLabel short="声優ランキング" long="出演作が多い声優ランキング" />
+                </RankingBanner>
+              </>
+            )}
+          </Box>
         )}
         {/* サポーター案内と最終回への入り口（トップだけ）。横に並べ、幅が足りないときだけ折り返す */}
         {!baseTagId && (
@@ -449,4 +475,18 @@ function peekInitialWorksTag(): number | undefined {
   } catch {
     return undefined
   }
+}
+
+/** スマホでは短い名前、タブレット・PCでは正式な名前を出す */
+function ShortLabel({ short, long }: { short: string; long: string }) {
+  return (
+    <>
+      <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
+        {short}
+      </Box>
+      <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+        {long}
+      </Box>
+    </>
+  )
 }

@@ -158,10 +158,13 @@ export function Window({
 export function RankingBanner({
   to,
   color,
+  compact,
   children,
 }: {
   to: string
-  color: 'primary' | 'secondary'
+  color: 'primary' | 'secondary' | 'success' | 'warning'
+  /** スマホで2列に並べるとき: スマホだけ文字と左右の余白を小さくして、1行に収める */
+  compact?: boolean
   children: ReactNode
 }) {
   const retro = useRetro()
@@ -175,13 +178,14 @@ export function RankingBanner({
         alignItems: 'center',
         gap: 1,
         maxWidth: '100%',
-        px: 1.5,
+        px: compact ? { xs: 1, sm: 1.5 } : 1.5,
         py: 1,
         textDecoration: 'none',
         color: '#fff',
         bgcolor: `${color}.main`,
         fontWeight: 700,
-        fontSize: { xs: 15, sm: 17 },
+        fontSize: { xs: compact ? 13 : 15, sm: 17 },
+        ...(compact && { gap: { xs: 0.5, sm: 1 } }),
         lineHeight: 1.3,
         transition: 'transform .08s, box-shadow .08s',
         ...(retro
