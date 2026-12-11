@@ -36,6 +36,7 @@ function assetGuard(url: URL, res: Response): Response {
 // そのまま 200 で返すと canonical も noindex も無い「トップと同じ中身のページ」になり、Search Console で重複扱いになる。
 // これを 404 + noindex にする（本文は index.html のままなので、画面では React の「ページが見つかりません」が出る）。
 // 例外: 静的に置いた .html（Search Console の所有権確認ファイル）と、noindex 済みの埋め込みカード（/embed/）
+// ※ Pages は /xxx.html を拡張子なしの /xxx へ 308 リダイレクトするので、確認ファイルは拡張子なしでも通す
 function notFoundGuard(url: URL, res: Response): Response {
   if (res.headers.has(PAGE_MARKER)) {
     const r = new Response(res.body, res)
@@ -43,13 +44,15 @@ function notFoundGuard(url: URL, res: Response): Response {
     return r
   }
   if (res.status !== 200 || !isHtml(res)) return res
-  if (url.pathname.endsWith('.html') || url.pathname.startsWith('/embed/')) return res
+  if (url.pathname.endsWith('.html') || url.pathname.startsWith('/embed/') || GOOGLE_VERIFY.test(url.pathname)) return res
   const headers = new Headers(SECURITY_HEADERS)
   headers.set('Content-Type', 'text/html; charset=utf-8')
   headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
   headers.set('X-Robots-Tag', 'noindex')
   return new Response(res.body, { status: 404, headers })
 }
+
+const GOOGLE_VERIFY = /^\/google[0-9a-f]{16}$/
 
 function isHtml(res: Response): boolean {
   return (res.headers.get('Content-Type') ?? '').includes('text/html')
