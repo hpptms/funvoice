@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Chip, CircularProgress, Link, Stack, Typography } from '@mui/material'
+import { Alert, Box, Chip, CircularProgress, Link, Stack, Typography } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { Link as RouterLink, Navigate } from 'react-router-dom'
@@ -31,6 +31,7 @@ export type RankingTabKey = 'sequel' | 'complete' | 'popular' | 'voice'
  * ほかのランキングもすぐ見つけられるようにする。続編希望⇔キレイに終わった は放送時期を引き継ぐ
  */
 export function RankingTabs({ current, season }: { current: RankingTabKey; season?: string }) {
+  const retro = useRetro()
   const tabs: { key: RankingTabKey; to: string; label: string }[] = [
     { key: 'sequel', to: rankingPath('sequel', season), label: '2期が見たい' },
     { key: 'complete', to: rankingPath('complete', season), label: 'キレイに終わった' },
@@ -39,20 +40,75 @@ export function RankingTabs({ current, season }: { current: RankingTabKey; seaso
   ]
   return (
     // スマホでも4つ全部が見えるように、2列×2段（PCは1行に4つ）
-    <Box component="nav" aria-label="ランキングの種類" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, max-content)' }, gap: 1 }}>
-      {tabs.map((t) => (
-        <Button
-          key={t.key}
-          component={RouterLink}
-          to={t.to}
-          variant={t.key === current ? 'contained' : 'outlined'}
-          color="primary"
-          aria-current={t.key === current ? 'page' : undefined}
-          sx={{ px: 2, fontSize: { xs: 13, sm: 14 }, whiteSpace: 'nowrap' }}
-        >
-          {t.label}
-        </Button>
-      ))}
+    <Box
+      component="nav"
+      aria-label="ランキングの種類"
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, max-content)' },
+        alignSelf: { sm: 'flex-start' },
+        ...(retro
+          ? { gap: 1.5, pb: 0.5 }
+          : // シンプル: 角丸の枠の中で、選んでいるものだけ白く浮かせる（セグメント切り替え）
+            { gap: 0.5, p: 0.5, borderRadius: 3, bgcolor: 'action.hover' }),
+      }}
+    >
+      {tabs.map((t) => {
+        const active = t.key === current
+        return (
+          <Box
+            key={t.key}
+            component={RouterLink}
+            to={t.to}
+            aria-current={active ? 'page' : undefined}
+            sx={(theme) => ({
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              px: 2,
+              py: 1,
+              textDecoration: 'none',
+              whiteSpace: 'nowrap',
+              fontSize: { xs: 13, sm: 14 },
+              lineHeight: 1.4,
+              transition: 'transform .08s, box-shadow .08s, background-color .15s, color .15s',
+              '&:focus-visible': { outline: `2px solid ${theme.vars!.palette.primary.main}`, outlineOffset: 2 },
+              ...(retro
+                ? // レトロ: トップのランキングバナーと同じ太枠＋黒いハード影。点滅・走査線は付けず落ち着かせる。
+                  // 選んでいるものは「押し込まれたボタン」（影が消えて沈む）
+                  {
+                    fontFamily: PIXEL_FONT,
+                    border: '2px solid #141414',
+                    ...(active
+                      ? {
+                          color: '#fff',
+                          bgcolor: 'primary.main',
+                          textShadow: '1px 1px 0 rgba(0,0,0,.35)',
+                          transform: 'translate(3px, 3px)',
+                          boxShadow: 'none',
+                        }
+                      : {
+                          color: 'text.primary',
+                          bgcolor: 'background.paper',
+                          boxShadow: '3px 3px 0 #141414',
+                          '&:hover': { transform: 'translate(1px, 1px)', boxShadow: '2px 2px 0 #141414', bgcolor: 'action.hover' },
+                          '&:active': { transform: 'translate(3px, 3px)', boxShadow: 'none' },
+                        }),
+                  }
+                : {
+                    borderRadius: 2.5,
+                    fontWeight: active ? 700 : 500,
+                    color: active ? 'text.primary' : 'text.secondary',
+                    bgcolor: active ? 'background.paper' : 'transparent',
+                    boxShadow: active ? '0 1px 3px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.06)' : 'none',
+                    '&:hover': active ? {} : { color: 'text.primary', bgcolor: 'action.hover' },
+                  }),
+            })}
+          >
+            {t.label}
+          </Box>
+        )
+      })}
     </Box>
   )
 }
