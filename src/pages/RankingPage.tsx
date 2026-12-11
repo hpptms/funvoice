@@ -1,7 +1,7 @@
-import { Alert, Box, Chip, CircularProgress, Link, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Alert, Box, Chip, CircularProgress, Link, Stack, Typography } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link as RouterLink, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Link as RouterLink, Navigate, useParams } from 'react-router-dom'
 import { api, type Ranking, type Work } from '../api/client'
 import { Cursor, Prompt, Window } from '../components/Retro'
 import { TallyBar } from '../components/VoteTally'
@@ -24,7 +24,7 @@ import { takeInitialData, usePageMeta } from '../lib/pageMeta'
 import { useRetro } from '../lib/styleMode'
 import { PIXEL_FONT } from '../theme'
 import NotFoundPage from './NotFoundPage'
-import { OtherRankings, PopularRankingView, VoiceRankingLatest, VoiceRankingView } from './StatsRankingViews'
+import { PopularRankingView, RankingTabs, VoiceRankingLatest, VoiceRankingView } from './StatsRankingViews'
 
 /**
  * /ranking/:kind/:season? 「2期が見たいアニメランキング」「キレイに終わったアニメランキング」と放送時期別。
@@ -45,7 +45,6 @@ export default function RankingPage() {
 
 function RankingView({ kind, season }: { kind: RankingKind; season?: string }) {
   const retro = useRetro()
-  const navigate = useNavigate()
   // Pages Functions がHTMLに埋め込んだランキング（同じ種類・時期のときだけ使う）
   const [initial] = useState(() =>
     takeInitialData<Ranking>('fv-initial-ranking', (d) => d.kind === kind && d.season === (season ?? '')),
@@ -67,6 +66,7 @@ function RankingView({ kind, season }: { kind: RankingKind; season?: string }) {
 
   return (
     <Stack spacing={3}>
+      <RankingTabs current={kind} season={season} />
       <Box>
         <Prompt>./ranking --{kind}{season ? ` --season=${season}` : ''}</Prompt>
         <Typography variant="h5" component="h1" sx={{ fontSize: { xs: 22, md: 28 }, lineHeight: 1.5 }}>
@@ -80,20 +80,6 @@ function RankingView({ kind, season }: { kind: RankingKind; season?: string }) {
       </Box>
 
       <Stack spacing={1.5}>
-        <ToggleButtonGroup
-          exclusive
-          size="small"
-          value={kind}
-          onChange={(_, v: RankingKind | null) => v && navigate(rankingPath(v, season))}
-          sx={{ alignSelf: 'flex-start' }}
-        >
-          <ToggleButton value="sequel" sx={{ px: 2, '&.Mui-selected': { color: 'primary.main' } }}>
-            続編希望
-          </ToggleButton>
-          <ToggleButton value="complete" sx={{ px: 2, '&.Mui-selected': { color: 'secondary.main' } }}>
-            キレイに終わった
-          </ToggleButton>
-        </ToggleButtonGroup>
         <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }} component="nav" aria-label="放送時期">
           {[undefined, ...seasons].map((s) => (
             <Chip
@@ -231,7 +217,6 @@ function RankingView({ kind, season }: { kind: RankingKind; season?: string }) {
           {seasonLabelFromSlug(season)}のアニメ一覧
         </Link>
       )}
-      <OtherRankings current={rankingPath(kind)} />
     </Stack>
   )
 }

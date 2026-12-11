@@ -3,7 +3,7 @@
 // /ranking/voice-actors/2026（年別の声優ランキング。/ranking/voice-actors は今年へ転送）・/ranking/popular（よく見られている作品）
 import { escapeHtml, renderPage, shellHtml, siteOrigin, type ApiRanking, type Env } from '../../edge/lib'
 import { apiGet } from '../../edge/cache'
-import { renderPopularRanking, renderVoiceRanking } from '../../edge/statsRanking'
+import { rankingLinksHtml, renderPopularRanking, renderVoiceRanking } from '../../edge/statsRanking'
 import {
   RANKING_MIN_WORKS,
   isRankingKind,
@@ -96,7 +96,8 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     ogImage: `${origin}/api/og/rankings/${kind}.png${season ? `?season=${season}` : ''}`,
     jsonLd,
     bodyHtml: shellHtml(
-      `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p>` +
+      rankingLinksHtml() +
+        `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p>` +
         (items ? `<ol style="list-style:none;padding:0">${items}</ol>` : '<p>まだ投票がありません。</p>') +
         (candidates ? `<h2>まだ票が少ない人気作品</h2><ul>${candidates}</ul>` : '') +
         `<p><a href="${rankingPath(other, season)}">${escapeHtml(rankingTitle(other, season))}</a></p>` +

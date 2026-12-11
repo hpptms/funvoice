@@ -13,6 +13,8 @@ import {
   personLinkable,
   personPath,
   popularDescription,
+  rankingPath,
+  rankingTitle,
   seasonLabelFromSlug,
   voiceRankingDescription,
   voiceRankingPath,
@@ -29,6 +31,17 @@ export interface ApiVoiceRanking {
 export interface ApiPopularRanking {
   days: number
   works: ApiWork[]
+}
+
+/** ランキングの種類の一覧（画面の RankingTabs と同じ並び） */
+export function rankingLinksHtml(): string {
+  const links: [string, string][] = [
+    [rankingPath('sequel'), rankingTitle('sequel')],
+    [rankingPath('complete'), rankingTitle('complete')],
+    [POPULAR_PATH, POPULAR_TITLE],
+    [voiceRankingPath(), '出演作が多い声優ランキング（年別）'],
+  ]
+  return `<nav aria-label="ランキングの種類"><ul>${links.map(([to, label]) => `<li><a href="${to}">${escapeHtml(label)}</a></li>`).join('')}</ul></nav>`
 }
 
 function breadcrumb(origin: string, name: string, url: string) {
@@ -90,7 +103,8 @@ export async function renderVoiceRanking(ctx: CacheContext, year: number): Promi
     noindex: data.people.length < VOICE_RANKING_MIN_PEOPLE || new URL(request.url).search.length > 1,
     jsonLd,
     bodyHtml: shellHtml(
-      `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p>` +
+      rankingLinksHtml() +
+        `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p>` +
         `<ol style="list-style:none;padding:0">${items}</ol>` +
         `<h2>ほかの年の声優ランキング</h2><ul>${years}</ul>` +
         '<p><a href="/voice-actors">声優の一覧</a></p>',
@@ -136,7 +150,8 @@ export async function renderPopularRanking(ctx: CacheContext): Promise<Response>
     noindex: data.works.length < POPULAR_MIN_WORKS || new URL(request.url).search.length > 1,
     jsonLd,
     bodyHtml: shellHtml(
-      `<h1>${escapeHtml(POPULAR_TITLE)}</h1><p>${escapeHtml(description)}</p>` +
+      rankingLinksHtml() +
+        `<h1>${escapeHtml(POPULAR_TITLE)}</h1><p>${escapeHtml(description)}</p>` +
         (items ? `<ol style="list-style:none;padding:0">${items}</ol>` : '<p>集計中です。</p>'),
     ),
     initialData: { id: 'fv-initial-popular', data },

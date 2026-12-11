@@ -1,4 +1,4 @@
-import { Alert, Box, Chip, CircularProgress, Link, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, Chip, CircularProgress, Link, Stack, Typography } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { Link as RouterLink, Navigate } from 'react-router-dom'
@@ -14,7 +14,6 @@ import {
   personPath,
   popularDescription,
   rankingPath,
-  rankingTitle,
   seasonLabelFromSlug,
   voiceRankingDescription,
   voiceRankingPath,
@@ -25,26 +24,35 @@ import { useRetro } from '../lib/styleMode'
 import { PIXEL_FONT } from '../theme'
 import NotFoundPage from './NotFoundPage'
 
-/** ランキングどうしの行き来（ランキングの各ページの下に出す） */
-export function OtherRankings({ current }: { current: string }) {
-  const links: [string, string][] = [
-    [rankingPath('sequel'), rankingTitle('sequel')],
-    [rankingPath('complete'), rankingTitle('complete')],
-    [POPULAR_PATH, POPULAR_TITLE],
-    [voiceRankingPath(), '出演作が多い声優ランキング（年別）'],
+export type RankingTabKey = 'sequel' | 'complete' | 'popular' | 'voice'
+
+/**
+ * ランキングの切り替え（ランキングの各ページの一番上に出す）。ヘッダーの「ランキング」から来た人が、
+ * ほかのランキングもすぐ見つけられるようにする。続編希望⇔キレイに終わった は放送時期を引き継ぐ
+ */
+export function RankingTabs({ current, season }: { current: RankingTabKey; season?: string }) {
+  const tabs: { key: RankingTabKey; to: string; label: string }[] = [
+    { key: 'sequel', to: rankingPath('sequel', season), label: '2期が見たい' },
+    { key: 'complete', to: rankingPath('complete', season), label: 'キレイに終わった' },
+    { key: 'popular', to: POPULAR_PATH, label: 'よく見られている' },
+    { key: 'voice', to: voiceRankingPath(), label: '声優（年別）' },
   ]
   return (
-    <Box component="nav" aria-label="ほかのランキング">
-      <Typography variant="subtitle2" component="h2" sx={{ mb: 1 }}>
-        ほかのランキング
-      </Typography>
-      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
-        {links
-          .filter(([to]) => !current.startsWith(to))
-          .map(([to, label]) => (
-            <Chip key={to} component={RouterLink} to={to} clickable variant="outlined" label={label} />
-          ))}
-      </Stack>
+    // スマホでも4つ全部が見えるように、2列×2段（PCは1行に4つ）
+    <Box component="nav" aria-label="ランキングの種類" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, max-content)' }, gap: 1 }}>
+      {tabs.map((t) => (
+        <Button
+          key={t.key}
+          component={RouterLink}
+          to={t.to}
+          variant={t.key === current ? 'contained' : 'outlined'}
+          color="primary"
+          aria-current={t.key === current ? 'page' : undefined}
+          sx={{ px: 2, fontSize: { xs: 13, sm: 14 }, whiteSpace: 'nowrap' }}
+        >
+          {t.label}
+        </Button>
+      ))}
     </Box>
   )
 }
@@ -126,6 +134,7 @@ export function VoiceRankingView({ year }: { year: number }) {
 
   return (
     <Stack spacing={3}>
+      <RankingTabs current="voice" />
       <Heading prompt={`./ranking --voice-actors --year=${year}`} title={title} description={description} />
       {data && (
         // 30年以上あるので、スマホでは横にスクロールする1行にする
@@ -203,7 +212,6 @@ export function VoiceRankingView({ year }: { year: number }) {
         FunVoiceに登録されている作品のうち、主なキャストの情報がある作品から集計しています（同じ作品で複数の役を演じた場合も1作品）。
         放送・公開の年は作品の放送時期（シーズン）で数えています。
       </Typography>
-      <OtherRankings current={voiceRankingPath()} />
     </Stack>
   )
 }
@@ -219,6 +227,7 @@ export function PopularRankingView() {
 
   return (
     <Stack spacing={3}>
+      <RankingTabs current="popular" />
       <Heading prompt="./ranking --popular" title={POPULAR_TITLE} description={description} />
       <Loading isLoading={q.isLoading} error={q.error} />
       {data && (
@@ -250,7 +259,6 @@ export function PopularRankingView() {
           )}
         </Window>
       )}
-      <OtherRankings current={POPULAR_PATH} />
     </Stack>
   )
 }
