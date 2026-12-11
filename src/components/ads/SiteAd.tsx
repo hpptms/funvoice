@@ -1,7 +1,8 @@
 import CloseIcon from '@mui/icons-material/Close'
+import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import { Box, Card, IconButton, useMediaQuery, type Theme } from '@mui/material'
-import { useEffect, useMemo, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link as RouterLink, useLocation } from 'react-router-dom'
 import { pickCreative, type AdBanner } from '../../lib/adCreatives'
 import { afterPageLoad } from '../../lib/afterPageLoad'
 import { useShowAds } from '../../lib/ads'
@@ -28,15 +29,111 @@ function useCreative() {
   return useMemo(() => pickCreative(), [pathname])
 }
 
-function Banner({ ad }: { ad: AdBanner }) {
+/**
+ * 広告のバナー。広告ブロッカーで画像の読み込みを止められた・リンクや画像を非表示にされたと分かったら onBlocked を呼ぶ。
+ * （読み込み中なだけのときは呼ばない。通信が遅い人に本物の広告の代わりの案内を出してしまわないように）
+ */
+function Banner({ ad, onBlocked }: { ad: AdBanner; onBlocked: () => void }) {
+  const linkRef = useRef<HTMLAnchorElement>(null)
+  const imgRef = useRef<HTMLImageElement>(null)
+  useEffect(() => {
+    const check = () => {
+      const a = linkRef.current
+      const img = imgRef.current
+      if (!a || !img) return
+      const hiddenByCss = [a, img].some((el) => {
+        const cs = getComputedStyle(el)
+        return cs.display === 'none' || cs.visibility === 'hidden'
+      })
+      const failed = img.complete && img.naturalWidth === 0
+      if (hiddenByCss || failed) onBlocked()
+    }
+    // ブロッカーの非表示ルールは少し遅れて当たることがあるので、しばらく待ってからも確かめる
+    const t = setTimeout(check, 2500)
+    check()
+    return () => clearTimeout(t)
+  }, [ad, onBlocked])
   return (
     <>
-      <a href={ad.href} target="_blank" rel="nofollow sponsored noopener" style={{ display: 'block', lineHeight: 0 }}>
-        <img src={ad.img} width={ad.width} height={ad.height} alt={ad.alt} style={{ border: 'none', display: 'block' }} />
+      <a ref={linkRef} href={ad.href} target="_blank" rel="nofollow sponsored noopener" style={{ display: 'block', lineHeight: 0 }}>
+        <img
+          ref={imgRef}
+          src={ad.img}
+          width={ad.width}
+          height={ad.height}
+          alt={ad.alt}
+          onError={onBlocked}
+          style={{ border: 'none', display: 'block' }}
+        />
       </a>
       <img src={ad.pixel} width={1} height={1} alt="" aria-hidden style={{ border: 'none', position: 'absolute' }} />
     </>
   )
+}
+
+/**
+ * 広告を表示できなかったとき（広告ブロッカーなど）に、広告と同じ場所・同じ大きさで出すサイト自身の案内。
+ * 広告のない「サポーター」への案内にする（ブロッカーを使う人は広告が苦手なので、広告なしで応援する方法を伝える）。
+ */
+function HouseBanner({ width, height }: { width: number; height: number }) {
+  const retro = useRetro()
+  const wide = width >= 200 && height >= 120
+  return (
+    <Box
+      component={RouterLink}
+      to="/supporter"
+      sx={{
+        width,
+        height,
+        maxWidth: 'calc(100vw - 16px)',
+        display: 'flex',
+        flexDirection: wide ? 'column' : 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'center',
+        alignContent: 'center',
+        gap: wide ? 1 : 0.5,
+        px: 1.5,
+        textAlign: 'center',
+        textDecoration: 'none',
+        lineHeight: 1.35,
+        ...(retro
+          ? { bgcolor: '#141414', color: '#5fd38a' }
+          : { background: (t) => `linear-gradient(135deg, ${t.vars!.palette.primary.main}, ${t.vars!.palette.secondary.main})`, color: '#fff' }),
+      }}
+    >
+      <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontWeight: 700, fontSize: wide ? 18 : 13 }}>
+        <StarRoundedIcon aria-hidden sx={{ fontSize: wide ? 24 : 16, color: '#F2B705' }} />
+        広告なしで応援する
+      </Box>
+      {wide && (
+        <Box component="span" sx={{ fontSize: 13, opacity: 0.9 }}>
+          月額のサポーターになると、サイト内の広告が表示されなくなります
+        </Box>
+      )}
+      <Box
+        component="span"
+        sx={{
+          fontSize: wide ? 14 : 12,
+          fontWeight: 700,
+          px: 1,
+          py: 0.25,
+          border: 1,
+          borderColor: 'currentColor',
+          borderRadius: retro ? 0 : 999,
+        }}
+      >
+        サポーターについて ›
+      </Box>
+    </Box>
+  )
+}
+
+/** 今の広告がブロックされたか。広告が選び直されたら（ページ移動）もう一度試す */
+function useBlocked(adImg: string | undefined) {
+  const [blockedImg, setBlockedImg] = useState<string>()
+  const markBlocked = useMemo(() => () => setBlockedImg(adImg), [adImg])
+  return { blocked: !!adImg && blockedImg === adImg, markBlocked }
 }
 
 /**
@@ -130,14 +227,16 @@ export function BottomAd() {
   const active = !wide && show && loaded && !!ad
   const hidden = useHiddenWhileScrollingDown(active)
   const { offscreen, gone } = useSlide(hidden)
+  const { blocked, markBlocked } = useBlocked(ad?.sp.img)
   if (!active || !ad) return null
   return (
     <>
       {/* ページの末尾（フッター）が広告に隠れないよう、広告と下の隙間の分だけ余白を足す */}
-      <Box aria-hidden sx={{ height: `calc(${ad.sp.height + FLOAT_GAP * 2}px + ${SAFE_BOTTOM})` }} />
+      <Box aria-hidden sx={{ height: `calc(${(blocked ? 50 : ad.sp.height) + FLOAT_GAP * 2}px + ${SAFE_BOTTOM})` }} />
+      {/* 読み上げ名は「PR」。「広告」だと広告ブロッカーの非表示ルールに枠ごと消され、代わりの案内も出せなくなる */}
       <Box
         component="aside"
-        aria-label="広告"
+        aria-label="PR"
         sx={{
           // 画面幅いっぱいの帯にせず、バナーだけを画面の下に浮かせる
           position: 'fixed',
@@ -162,8 +261,8 @@ export function BottomAd() {
         // 引っ込めている間は読み上げ・キーボード操作の対象からも外す
         inert={offscreen || undefined}
       >
-        <Box sx={{ position: 'relative', height: ad.sp.height }}>
-          <Banner ad={ad.sp} />
+        <Box sx={{ position: 'relative', height: blocked ? 50 : ad.sp.height }}>
+          {blocked ? <HouseBanner width={320} height={50} /> : <Banner ad={ad.sp} onBlocked={markBlocked} />}
         </Box>
       </Box>
     </>
@@ -178,13 +277,16 @@ export function FloatingAd() {
   const ad = useCreative()
   const [closed, setClosed] = useState(false)
   const retro = useRetro()
+  const { blocked, markBlocked } = useBlocked(ad?.pc.img)
   if (!wide || !show || !loaded || !ad || closed) return null
+  // 広告を表示できなかったら、同じ大きさの枠にサイトの案内を出す
+  const content = blocked ? <HouseBanner width={ad.pc.width} height={ad.pc.height} /> : <Banner ad={ad.pc} onBlocked={markBlocked} />
   // レトロ: 作品カードと同じ、タイトルバー付きのウィンドウ（黒い太枠＋ハード影。× で閉じる）
   if (retro)
     return (
       <Card
         component="aside"
-        aria-label="広告"
+        aria-label="PR"
         sx={{
           position: 'fixed',
           right: 16,
@@ -202,14 +304,14 @@ export function FloatingAd() {
         </TitleBar>
         {/* 150x150 などタイトルバーより狭い素材は、ウィンドウの中央に置く */}
         <Box sx={{ position: 'relative', lineHeight: 0, display: 'flex', justifyContent: 'center' }}>
-          <Banner ad={ad.pc} />
+          {content}
         </Box>
       </Card>
     )
   return (
     <Box
       component="aside"
-      aria-label="広告"
+      aria-label="PR"
       sx={{
         position: 'fixed',
         right: 16,
@@ -228,9 +330,7 @@ export function FloatingAd() {
           <CloseIcon sx={{ fontSize: 16 }} />
         </IconButton>
       </Box>
-      <Box sx={{ position: 'relative' }}>
-        <Banner ad={ad.pc} />
-      </Box>
+      <Box sx={{ position: 'relative' }}>{content}</Box>
     </Box>
   )
 }
