@@ -39,11 +39,45 @@ function Banner({ ad }: { ad: AdBanner }) {
   )
 }
 
+/**
+ * 下へスクロールしている間は true（広告を画面の外へ下げる）。上へ戻したとき・ページの先頭と末尾では false（広告を出す）。
+ * 本文を読み進めている間は広告が視界を遮らず、戻ろうとしたときだけ見える。
+ */
+function useHiddenWhileScrollingDown(enabled: boolean) {
+  const [hidden, setHidden] = useState(false)
+  useEffect(() => {
+    if (!enabled) return
+    let lastY = window.scrollY
+    let ticking = false
+    const update = () => {
+      ticking = false
+      const y = window.scrollY
+      const atTop = y < 80
+      const atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 40
+      if (atTop || atEnd) setHidden(false)
+      // 指の小さなぶれ（数px）では切り替えない
+      else if (y - lastY > 8) setHidden(true)
+      else if (lastY - y > 8) setHidden(false)
+      else return
+      lastY = y
+    }
+    const onScroll = () => {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(update)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [enabled])
+  return hidden
+}
+
 /** iPhone のホームバーなどに重ならないよう、画面下の安全領域の分も空ける */
 const SAFE_BOTTOM = 'env(safe-area-inset-bottom, 0px)'
 
 /**
  * スマホ・タブレット用: 画面の一番下に固定して出すバナー（320x50 など）。
+ * 下へスクロールしている間は引っ込め、上へ戻したときにまた出す。
  * ページの末尾（フッター）が広告に隠れないよう、同じ高さの余白もページの最後に入れる。
  */
 export function BottomAd() {
@@ -52,7 +86,9 @@ export function BottomAd() {
   const loaded = useLoaded()
   const ad = useCreative()
   const retro = useRetro()
-  if (wide || !show || !loaded || !ad) return null
+  const active = !wide && show && loaded && !!ad
+  const hidden = useHiddenWhileScrollingDown(active)
+  if (!active || !ad) return null
   return (
     <>
       <Box aria-hidden sx={{ height: `calc(${ad.sp.height}px + ${SAFE_BOTTOM})` }} />
@@ -72,7 +108,12 @@ export function BottomAd() {
           borderTop: retro ? 2 : 1,
           borderColor: 'divider',
           pb: SAFE_BOTTOM,
+          transform: hidden ? 'translateY(calc(100% + 2px))' : 'none',
+          transition: 'transform 0.25s ease',
+          '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
         }}
+        // 引っ込めている間は読み上げ・キーボード操作の対象からも外す
+        inert={hidden || undefined}
       >
         <Box sx={{ position: 'relative', height: ad.sp.height, overflow: 'hidden' }}>
           <Banner ad={ad.sp} />
