@@ -72,6 +72,45 @@ function useHiddenWhileScrollingDown(enabled: boolean) {
   return hidden
 }
 
+/** 広告を出し入れするアニメーションの時間（ms） */
+const SLIDE_MS = 250
+
+/**
+ * hidden に合わせて広告を下へ引っ込める／出す。
+ * - offscreen: 画面の外へ下げている（transform で動かす）
+ * - gone: 引っ込め終わったので要素ごと消している（display: none）
+ *
+ * 画面外へ下げただけだと、iPhone の Safari（iOS 26〜）が画面下端に固定された要素の背景色で
+ * アドレスバーのまわりを塗ってしまい、広告がないのに白い帯が残る。引っ込め終わったら要素ごと消して防ぐ。
+ */
+function useSlide(hidden: boolean) {
+  const [gone, setGone] = useState(false)
+  // 消していた要素を表示に戻した直後の1描画だけ true（画面外の位置から動き出させるため）
+  const [entering, setEntering] = useState(false)
+  useEffect(() => {
+    if (hidden) {
+      const t = setTimeout(() => setGone(true), SLIDE_MS + 50)
+      return () => clearTimeout(t)
+    }
+    if (!gone) return
+    // 出すとき: 画面外の位置で表示に戻してから、次の描画で上へ動かす（いきなり現れず、下からスッと出る）
+    const id = requestAnimationFrame(() => {
+      setGone(false)
+      setEntering(true)
+    })
+    return () => cancelAnimationFrame(id)
+  }, [hidden, gone])
+  useEffect(() => {
+    if (!entering) return
+    // 画面外の位置で一度描かれてから動かす（2フレーム待つ）
+    let id = requestAnimationFrame(() => {
+      id = requestAnimationFrame(() => setEntering(false))
+    })
+    return () => cancelAnimationFrame(id)
+  }, [entering])
+  return { offscreen: hidden || gone || entering, gone }
+}
+
 /** iPhone のホームバーなどに重ならないよう、画面下の安全領域の分も空ける */
 const SAFE_BOTTOM = 'env(safe-area-inset-bottom, 0px)'
 
@@ -88,6 +127,7 @@ export function BottomAd() {
   const retro = useRetro()
   const active = !wide && show && loaded && !!ad
   const hidden = useHiddenWhileScrollingDown(active)
+  const { offscreen, gone } = useSlide(hidden)
   if (!active || !ad) return null
   return (
     <>
@@ -101,19 +141,19 @@ export function BottomAd() {
           right: 0,
           bottom: 0,
           zIndex: (t) => t.zIndex.appBar - 1,
-          display: 'flex',
+          display: gone ? 'none' : 'flex',
           justifyContent: 'center',
           bgcolor: 'background.paper',
           // レトロはカードと同じ太い黒線で区切る
           borderTop: retro ? 2 : 1,
           borderColor: 'divider',
           pb: SAFE_BOTTOM,
-          transform: hidden ? 'translateY(calc(100% + 2px))' : 'none',
-          transition: 'transform 0.25s ease',
+          transform: offscreen ? 'translateY(calc(100% + 2px))' : 'none',
+          transition: `transform ${SLIDE_MS}ms ease`,
           '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
         }}
         // 引っ込めている間は読み上げ・キーボード操作の対象からも外す
-        inert={hidden || undefined}
+        inert={offscreen || undefined}
       >
         <Box sx={{ position: 'relative', height: ad.sp.height, overflow: 'hidden' }}>
           <Banner ad={ad.sp} />
