@@ -10,6 +10,7 @@ import {
   RANKING_MIN_WORKS,
   isPast,
   isRankingKind,
+  isRankingYear,
   isSeasonName,
   rankingDescription,
   rankingPath,
@@ -23,11 +24,21 @@ import { takeInitialData, usePageMeta } from '../lib/pageMeta'
 import { useRetro } from '../lib/styleMode'
 import { PIXEL_FONT } from '../theme'
 import NotFoundPage from './NotFoundPage'
+import { OtherRankings, PopularRankingView, VoiceRankingLatest, VoiceRankingView } from './StatsRankingViews'
 
-/** /ranking/:kind/:season? 「2期が見たいアニメランキング」「キレイに終わったアニメランキング」と放送時期別 */
+/**
+ * /ranking/:kind/:season? 「2期が見たいアニメランキング」「キレイに終わったアニメランキング」と放送時期別。
+ * /ranking/voice-actors/:year（年別の声優ランキング）・/ranking/popular（よく見られている作品）も扱う
+ */
 export default function RankingPage() {
   const { kind, season } = useParams()
   if (!kind) return <Navigate to={rankingPath('sequel')} replace />
+  if (kind === 'voice-actors') {
+    if (season === undefined) return <VoiceRankingLatest />
+    if (isRankingYear(season)) return <VoiceRankingView key={season} year={Number(season)} />
+    return <NotFoundPage />
+  }
+  if (kind === 'popular') return season === undefined ? <PopularRankingView /> : <NotFoundPage />
   if (!isRankingKind(kind) || (season !== undefined && !isSeasonName(season))) return <NotFoundPage />
   return <RankingView key={`${kind}/${season ?? ''}`} kind={kind} season={season} />
 }
@@ -220,6 +231,7 @@ function RankingView({ kind, season }: { kind: RankingKind; season?: string }) {
           {seasonLabelFromSlug(season)}のアニメ一覧
         </Link>
       )}
+      <OtherRankings current={rankingPath(kind)} />
     </Stack>
   )
 }

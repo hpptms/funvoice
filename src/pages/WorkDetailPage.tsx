@@ -55,6 +55,7 @@ import {
   yearsSinceSeason,
 } from '../../edge/seo'
 import { takeInitialWork, usePageMeta } from '../lib/pageMeta'
+import { useRecordWorkView } from '../lib/workView'
 import { useRetro } from '../lib/styleMode'
 import { safeHttpUrl } from '../lib/text'
 
@@ -96,6 +97,8 @@ export default function WorkDetailPage() {
   })
 
   const w = workQuery.data
+  // 閲覧数（よく見られている作品のランキング用）。承認済みの作品だけ
+  useRecordWorkView(w?.approved ? w.id : 0)
   usePageMeta({
     title: w ? workPageTitle(w) : undefined,
     description: w ? workPageDescription(w) : undefined,

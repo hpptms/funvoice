@@ -1,0 +1,257 @@
+import { Alert, Box, Chip, CircularProgress, Link, Stack, Typography } from '@mui/material'
+import { useQuery } from '@tanstack/react-query'
+import { useState, type ReactNode } from 'react'
+import { Link as RouterLink, Navigate } from 'react-router-dom'
+import { api, type PopularRanking, type VoiceRanking } from '../api/client'
+import { Cursor, Prompt, Window } from '../components/Retro'
+import {
+  POPULAR_MIN_WORKS,
+  POPULAR_PATH,
+  POPULAR_TITLE,
+  VOICE_RANKING_MIN_PEOPLE,
+  mediaLabel,
+  personLinkable,
+  personPath,
+  popularDescription,
+  rankingPath,
+  rankingTitle,
+  seasonLabelFromSlug,
+  voiceRankingDescription,
+  voiceRankingPath,
+  voiceRankingTitle,
+} from '../../edge/seo'
+import { takeInitialData, usePageMeta } from '../lib/pageMeta'
+import { useRetro } from '../lib/styleMode'
+import { PIXEL_FONT } from '../theme'
+import NotFoundPage from './NotFoundPage'
+
+/** ランキングどうしの行き来（ランキングの各ページの下に出す） */
+export function OtherRankings({ current }: { current: string }) {
+  const links: [string, string][] = [
+    [rankingPath('sequel'), rankingTitle('sequel')],
+    [rankingPath('complete'), rankingTitle('complete')],
+    [POPULAR_PATH, POPULAR_TITLE],
+    [voiceRankingPath(), '出演作が多い声優ランキング（年別）'],
+  ]
+  return (
+    <Box component="nav" aria-label="ほかのランキング">
+      <Typography variant="subtitle2" component="h2" sx={{ mb: 1 }}>
+        ほかのランキング
+      </Typography>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
+        {links
+          .filter(([to]) => !current.startsWith(to))
+          .map(([to, label]) => (
+            <Chip key={to} component={RouterLink} to={to} clickable variant="outlined" label={label} />
+          ))}
+      </Stack>
+    </Box>
+  )
+}
+
+function Heading({ prompt, title, description }: { prompt: string; title: string; description?: string }) {
+  const retro = useRetro()
+  return (
+    <Box>
+      <Prompt>{prompt}</Prompt>
+      <Typography variant="h5" component="h1" sx={{ fontSize: { xs: 22, md: 28 }, lineHeight: 1.5 }}>
+        {title}
+        <Cursor />
+      </Typography>
+      {description && (
+        <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 13 }}>
+          {retro && '// '}
+          {description}
+        </Typography>
+      )}
+    </Box>
+  )
+}
+
+function RankRow({ rank, first, children, right }: { rank: number; first: boolean; children: ReactNode; right?: ReactNode }) {
+  return (
+    <Box
+      component="li"
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '48px minmax(0, 1fr) auto', sm: '64px minmax(0, 1fr) auto' },
+        gap: { xs: 1, sm: 2 },
+        alignItems: 'center',
+        py: 1.5,
+        borderTop: first ? 0 : 1,
+        borderColor: 'divider',
+      }}
+    >
+      <Typography sx={{ fontFamily: PIXEL_FONT, fontSize: rank <= 3 ? { xs: 22, sm: 26 } : 18, color: 'primary.main', textAlign: 'center' }}>
+        {rank}
+        <Box component="span" sx={{ fontSize: 13 }}>
+          位
+        </Box>
+      </Typography>
+      <Box sx={{ minWidth: 0 }}>{children}</Box>
+      {right ?? <span />}
+    </Box>
+  )
+}
+
+function Loading({ isLoading, error }: { isLoading: boolean; error: unknown }) {
+  if (isLoading)
+    return (
+      <Box sx={{ display: 'grid', placeItems: 'center', py: 8 }}>
+        <CircularProgress />
+      </Box>
+    )
+  if (error) return <Alert severity="error">{(error as Error).message}</Alert>
+  return null
+}
+
+/** /ranking/voice-actors … ランキングのある最新の年へ */
+export function VoiceRankingLatest() {
+  const q = useQuery({ queryKey: ['voiceRanking', 'latest'], queryFn: () => api.getVoiceRankingLatest() })
+  if (q.data) return <Navigate to={voiceRankingPath(q.data.year)} replace />
+  return <Loading isLoading={q.isLoading} error={q.error} />
+}
+
+/** /ranking/voice-actors/:year 年別の出演作が多い声優ランキング */
+export function VoiceRankingView({ year }: { year: number }) {
+  const retro = useRetro()
+  const [initial] = useState(() => takeInitialData<VoiceRanking>('fv-initial-voice-ranking', (d) => d.year === year))
+  const q = useQuery({ queryKey: ['voiceRanking', year], queryFn: () => api.getVoiceRanking(year), initialData: initial, retry: false })
+  const data = q.data
+  const title = voiceRankingTitle(year)
+  const description = voiceRankingDescription(year, data?.works, data?.people[0]?.name)
+  usePageMeta({ title, description, noindex: !data || data.people.length < VOICE_RANKING_MIN_PEOPLE })
+
+  if ((q.error as { status?: number } | null)?.status === 404) return <NotFoundPage />
+
+  return (
+    <Stack spacing={3}>
+      <Heading prompt={`./ranking --voice-actors --year=${year}`} title={title} description={description} />
+      {data && (
+        // 30年以上あるので、スマホでは横にスクロールする1行にする
+        <Stack
+          direction="row"
+          spacing={1}
+          useFlexGap
+          sx={{ flexWrap: { xs: 'nowrap', sm: 'wrap' }, overflowX: { xs: 'auto', sm: 'visible' }, pb: { xs: 0.5, sm: 0 }, '& > *': { flexShrink: 0 } }}
+          component="nav"
+          aria-label="年"
+        >
+          {data.years.map((y) => (
+            <Chip
+              key={y.year}
+              component={RouterLink}
+              to={voiceRankingPath(y.year)}
+              clickable
+              label={`${y.year}年`}
+              variant="outlined"
+              aria-current={y.year === year ? 'page' : undefined}
+              sx={
+                y.year === year
+                  ? { bgcolor: 'primary.main', color: 'primary.contrastText', borderColor: 'primary.main', '&&:hover': { bgcolor: 'primary.dark' } }
+                  : undefined
+              }
+            />
+          ))}
+        </Stack>
+      )}
+      <Loading isLoading={q.isLoading} error={q.error} />
+      {data && (
+        <Window file={`voice_actors_${year}.log`} title={`${year}年`}>
+          <Box component="ol" sx={{ listStyle: 'none', p: 0, m: 0 }}>
+            {data.people.map((p, i) => (
+              <RankRow
+                key={p.name}
+                rank={p.rank}
+                first={i === 0}
+                right={
+                  <Typography sx={{ fontFamily: PIXEL_FONT, color: 'primary.main', fontSize: { xs: 16, sm: 18 }, whiteSpace: 'nowrap' }}>
+                    {p.works}作品
+                  </Typography>
+                }
+              >
+                {personLinkable(p.name) ? (
+                  <Link
+                    component={RouterLink}
+                    to={personPath('voice', p.name)}
+                    color="inherit"
+                    sx={{ fontWeight: retro ? 400 : 700, fontSize: { xs: 15, sm: 16 }, wordBreak: 'break-word' }}
+                  >
+                    {p.name}
+                  </Link>
+                ) : (
+                  <Typography sx={{ fontWeight: retro ? 400 : 700 }}>{p.name}</Typography>
+                )}
+                <Typography color="text.secondary" sx={{ fontSize: 13, mt: 0.25, wordBreak: 'break-word' }}>
+                  {p.roles.map((r, j) => (
+                    <span key={r.id}>
+                      {j > 0 && '、'}
+                      <Link component={RouterLink} to={`/works/${r.id}`} color="inherit">
+                        {r.title}
+                      </Link>
+                      {r.character && `（${r.character}）`}
+                    </span>
+                  ))}
+                </Typography>
+              </RankRow>
+            ))}
+          </Box>
+        </Window>
+      )}
+      <Typography color="text.secondary" sx={{ fontSize: 12 }}>
+        {retro && '// '}
+        FunVoiceに登録されている作品のうち、主なキャストの情報がある作品から集計しています（同じ作品で複数の役を演じた場合も1作品）。
+        放送・公開の年は作品の放送時期（シーズン）で数えています。
+      </Typography>
+      <OtherRankings current={voiceRankingPath()} />
+    </Stack>
+  )
+}
+
+/** /ranking/popular 今よく見られているアニメ（作品ページの閲覧数） */
+export function PopularRankingView() {
+  const retro = useRetro()
+  const [initial] = useState(() => takeInitialData<PopularRanking>('fv-initial-popular', () => true))
+  const q = useQuery({ queryKey: ['popularRanking'], queryFn: () => api.getPopularRanking(), initialData: initial })
+  const data = q.data
+  const description = popularDescription(data?.days ?? 7)
+  usePageMeta({ title: POPULAR_TITLE, description, noindex: !data || data.works.length < POPULAR_MIN_WORKS })
+
+  return (
+    <Stack spacing={3}>
+      <Heading prompt="./ranking --popular" title={POPULAR_TITLE} description={description} />
+      <Loading isLoading={q.isLoading} error={q.error} />
+      {data && (
+        <Window file="popular.log" title={`直近${data.days}日間`}>
+          {data.works.length === 0 ? (
+            <Typography color="text.secondary">{retro && '> '}集計中です。しばらくすると表示されます。</Typography>
+          ) : (
+            <Box component="ol" sx={{ listStyle: 'none', p: 0, m: 0 }}>
+              {data.works.map((w, i) => {
+                const season = seasonLabelFromSlug(w.seasonName)
+                return (
+                  <RankRow key={w.id} rank={i + 1} first={i === 0}>
+                    <Link
+                      component={RouterLink}
+                      to={`/works/${w.id}`}
+                      color="inherit"
+                      sx={{ fontWeight: retro ? 400 : 700, fontSize: { xs: 15, sm: 16 }, wordBreak: 'break-word' }}
+                    >
+                      {w.title}
+                    </Link>
+                    <Typography color="text.secondary" sx={{ fontSize: 13, mt: 0.25 }}>
+                      {mediaLabel(w.media)}
+                      {season && `・${season}`}
+                    </Typography>
+                  </RankRow>
+                )
+              })}
+            </Box>
+          )}
+        </Window>
+      )}
+      <OtherRankings current={POPULAR_PATH} />
+    </Stack>
+  )
+}
+

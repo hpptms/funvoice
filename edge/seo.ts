@@ -183,6 +183,41 @@ export function rankingDescription(kind: RankingKind, season?: string): string {
     : `${label}で「キレイに終わった」の票が多い作品のランキング。1クールで完結した名作、続編なしで満足の作品は？ ファンの投票で決まります。`
 }
 
+// ---- 書き込みがなくても成り立つランキング（backend の stats.go） ----
+
+/** 年別の声優ランキング。/ranking/voice-actors は今年のページへ転送する */
+export function voiceRankingPath(year?: number): string {
+  return `/ranking/voice-actors${year ? `/${year}` : ''}`
+}
+
+export function isRankingYear(v: string | undefined): boolean {
+  return !!v && /^(19|20)\d{2}$/.test(v)
+}
+
+export function voiceRankingTitle(year: number): string {
+  return `${year}年 出演作が多い声優ランキング`
+}
+
+export function voiceRankingDescription(year: number, works?: number, top?: string): string {
+  return (
+    `${year}年に放送・公開されたアニメ${works ? `${works}作品` : ''}の主なキャストから、出演作の多い声優を集計したランキング。` +
+    (top ? `${year}年の1位は${top}。` : '') +
+    '各声優の代表作と演じたキャラクターも掲載。'
+  )
+}
+
+/** 声優ランキングを検索エンジンに載せる最低の人数 */
+export const VOICE_RANKING_MIN_PEOPLE = 10
+
+/** よく見られている作品（作品ページの閲覧数） */
+export const POPULAR_PATH = '/ranking/popular'
+export const POPULAR_TITLE = '今よく見られているアニメランキング'
+export function popularDescription(days: number): string {
+  return `FunVoiceで直近${days}日間によく見られているアニメのランキング。作品ページの閲覧数から毎日自動で集計しています。いま話題の作品をチェック。`
+}
+/** 閲覧のある作品がこれより少ないうちは、検索エンジンに載せない */
+export const POPULAR_MIN_WORKS = 10
+
 /** 直近 n シーズンの名前（新しい順）。ランキングの時期の切り替え用 */
 export function recentSeasonNames(n: number, now = new Date()): string[] {
   const jst = new Date(now.getTime() + 9 * 3600 * 1000)

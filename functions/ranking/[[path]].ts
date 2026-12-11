@@ -1,15 +1,19 @@
 // /ranking/sequel（2期が見たいアニメランキング）・/ranking/complete（キレイに終わったアニメランキング）
 // /ranking/sequel/2026-autumn など放送時期別。/ranking は /ranking/sequel へ転送する
+// /ranking/voice-actors/2026（年別の声優ランキング。/ranking/voice-actors は今年へ転送）・/ranking/popular（よく見られている作品）
 import { escapeHtml, renderPage, shellHtml, siteOrigin, type ApiRanking, type Env } from '../../edge/lib'
 import { apiGet } from '../../edge/cache'
+import { renderPopularRanking, renderVoiceRanking } from '../../edge/statsRanking'
 import {
   RANKING_MIN_WORKS,
   isRankingKind,
+  isRankingYear,
   isSeasonName,
   rankingDescription,
   rankingPath,
   rankingTitle,
   seasonLabelFromSlug,
+  voiceRankingPath,
 } from '../../edge/seo'
 
 export const onRequestGet: PagesFunction<Env> = async (ctx) => {
@@ -19,6 +23,15 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   const [kind, season, ...rest] = parts
 
   if (parts.length === 0) return Response.redirect(`${origin}${rankingPath('sequel')}`, 301)
+  if (kind === 'voice-actors' && rest.length === 0) {
+    // ランキングのある最新の年へ。年が変わると転送先も変わるので 302
+    if (season === undefined) {
+      const { data } = await apiGet<{ year: number }>(ctx, '/api/rankings/voice-actors')
+      return Response.redirect(`${origin}${voiceRankingPath(data?.year ?? jstYear() - 1)}`, 302)
+    }
+    if (isRankingYear(season)) return renderVoiceRanking(ctx, Number(season))
+  }
+  if (kind === 'popular' && parts.length === 1) return renderPopularRanking(ctx)
   if (!isRankingKind(kind) || (season !== undefined && !isSeasonName(season)) || rest.length > 0) {
     return renderPage(env, request, { title: 'ページが見つかりません', canonical: `${origin}${rankingPath('sequel')}`, noindex: true, status: 404 })
   }
@@ -91,4 +104,9 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     ),
     initialData: { id: 'fv-initial-ranking', data },
   })
+}
+
+/** 日本時間の今年 */
+function jstYear(): number {
+  return new Date(Date.now() + 9 * 3600 * 1000).getUTCFullYear()
 }

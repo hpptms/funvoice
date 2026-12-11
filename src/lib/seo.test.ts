@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  isRankingYear,
+  loungeThin,
+  voiceRankingPath,
+  voiceRankingTitle,
   broadcastDateIso,
   broadcastDateLabel,
   castSummary,
@@ -170,5 +174,23 @@ describe('タグのページの紹介文', () => {
     const lines = tagSummarySegments({ id: 1, name: '少年ジャンプ', kind: 'source' }, sum)
     expect(text(lines)).toContain('少年ジャンプ原作のアニメは全10作品')
     expect(text(lines)).not.toContain('原作の内訳')
+  })
+})
+
+describe('中身の薄いページの判定と、自動集計のランキング', () => {
+  it('雑談掲示板は返信のあるトピックが3件そろうまで noindex', () => {
+    expect(loungeThin([])).toBe(true)
+    expect(loungeThin([{ postCount: 1 }, { postCount: 2 }, { postCount: 5 }])).toBe(true)
+    expect(loungeThin([{ postCount: 2 }, { postCount: 2 }, { postCount: 9 }])).toBe(false)
+  })
+  it('声優ランキングの年', () => {
+    expect(isRankingYear('2026')).toBe(true)
+    expect(isRankingYear('1995')).toBe(true)
+    expect(isRankingYear('2026-autumn')).toBe(false)
+    expect(isRankingYear('0202')).toBe(false)
+    expect(isRankingYear(undefined)).toBe(false)
+    expect(voiceRankingPath()).toBe('/ranking/voice-actors')
+    expect(voiceRankingPath(2025)).toBe('/ranking/voice-actors/2025')
+    expect(voiceRankingTitle(2025)).toBe('2025年 出演作が多い声優ランキング')
   })
 })

@@ -4,7 +4,7 @@ import { useDeferredValue, useState } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import { api, type PeopleIndex } from '../api/client'
 import { Prompt } from '../components/Retro'
-import { peopleIndexDescription, peopleIndexPath, peopleIndexTitle, personLinkable, personPath, type PersonKind } from '../../edge/seo'
+import { peopleIndexDescription, peopleIndexPath, peopleIndexTitle, personLinkable, personPath, voiceRankingPath, type PersonKind } from '../../edge/seo'
 import { takeInitialData, usePageMeta } from '../lib/pageMeta'
 import { useRetro } from '../lib/styleMode'
 
@@ -39,6 +39,17 @@ export default function PeopleIndexPage({ kind }: { kind: PersonKind }) {
           </Typography>
         )}
       </Box>
+      {kind === 'voice' && (
+        <Chip
+          component={RouterLink}
+          to={voiceRankingPath()}
+          clickable
+          color="secondary"
+          variant="outlined"
+          label="年別の出演作が多い声優ランキング"
+          sx={{ alignSelf: 'flex-start' }}
+        />
+      )}
       <TextField
         size="small"
         label={kind === 'voice' ? '声優名で絞り込む' : '制作会社名で絞り込む'}

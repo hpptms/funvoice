@@ -275,6 +275,22 @@ export interface Ranking {
   finalAt?: string
 }
 
+/** 年別の声優ランキング（/ranking/voice-actors/2026） */
+export interface VoiceRanking {
+  year: number
+  /** その年のキャスト情報のある作品数 */
+  works: number
+  /** ランキングのある年（新しい順） */
+  years: { year: number; works: number }[]
+  people: { rank: number; name: string; works: number; roles: { id: number; title: string; character: string }[] }[]
+}
+
+/** よく見られている作品（/ranking/popular）。直近 days 日の閲覧数の多い順 */
+export interface PopularRanking {
+  days: number
+  works: Work[]
+}
+
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn'
 /**
  * 放送時期の指定。年＋季節（2026年秋）／年だけ（2026年。1クールか分からない・通年など）／不明（放送時期不明）
@@ -553,6 +569,12 @@ export const api = {
   listTags: () => request<{ tags: Tag[] }>('/tags'),
   getRanking: (kind: 'sequel' | 'complete', season?: string) =>
     request<Ranking>(`/rankings?kind=${kind}${season ? `&season=${season}` : ''}`),
+  getVoiceRanking: (year: number) => request<VoiceRanking>(`/rankings/voice-actors?year=${year}`),
+  /** ランキングのある最新の年 */
+  getVoiceRankingLatest: () => request<VoiceRanking>('/rankings/voice-actors'),
+  getPopularRanking: () => request<PopularRanking>('/rankings/popular'),
+  /** 作品ページを見たことを記録する（よく見られている作品のランキング用。失敗しても何もしない） */
+  recordView: (workId: number) => request<void>(`/works/${workId}/view`, { method: 'POST' }).catch(() => undefined),
 
   /** workId が 0 なら雑談掲示板（作品に紐づかないトピック） */
   listThreads: (workId: number, sort: ThreadSort = 'active', page = 1) =>

@@ -2,7 +2,7 @@
 import { apiGet, type CacheContext } from './cache'
 import { escapeHtml, renderPage, shellHtml, siteOrigin, type ApiPeopleIndex } from './lib'
 import { unavailablePage } from './tagPage'
-import { peopleIndexDescription, peopleIndexPath, peopleIndexTitle, personLinkable, personPath, type PersonKind } from './seo'
+import { peopleIndexDescription, peopleIndexPath, peopleIndexTitle, personLinkable, personPath, voiceRankingPath, type PersonKind } from './seo'
 
 export async function renderPeopleIndexPage(ctx: CacheContext, kind: PersonKind): Promise<Response> {
   const { request, env } = ctx
@@ -31,7 +31,11 @@ export async function renderPeopleIndexPage(ctx: CacheContext, kind: PersonKind)
     canonical,
     noindex: [...new URL(request.url).searchParams.keys()].length > 0,
     jsonLd,
-    bodyHtml: shellHtml(`<h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p><ul>${items}</ul>`),
+    bodyHtml: shellHtml(
+      `<h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p>` +
+        (kind === 'voice' ? `<p><a href="${voiceRankingPath()}">年別の出演作が多い声優ランキング</a></p>` : '') +
+        `<ul>${items}</ul>`,
+    ),
     initialData: { id: 'fv-initial-people', data },
   })
 }
