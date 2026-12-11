@@ -172,8 +172,9 @@ export default function WorksPage({ baseTagId }: { baseTagId?: number }) {
 
   return (
     <Stack spacing={3}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ gap: 2, alignItems: { sm: 'flex-end' } }}>
-      <Box sx={{ flex: 1 }}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ gap: 2, alignItems: { sm: 'flex-end' }, position: 'relative' }}>
+      {/* minWidth: 0 … 最近の投票・書き込みの長い作品名（1行表示）で、この列が画面からはみ出さないように */}
+      <Box sx={{ flex: 1, minWidth: 0 }}>
         <Prompt>{pageTag ? `ls ./tags/${pageTag.name}` : './vote --sequel-or-complete'}</Prompt>
         <Typography variant="h5" component="h1" sx={{ fontSize: { xs: 22, md: 28 }, lineHeight: 1.5 }}>
           {/* スマホで「それと／も」のように語の途中で折り返さないよう、句ごとにまとめる */}
@@ -260,7 +261,19 @@ export default function WorksPage({ baseTagId }: { baseTagId?: number }) {
         {!baseTagId && <RecentActivity />}
         </Box>
       </Box>
-      <Button component={RouterLink} to="/works/new" variant="outlined" startIcon={<AddIcon />} sx={{ height: 44, flexShrink: 0, alignSelf: { xs: 'flex-start', sm: 'auto' } }}>
+      {/* トップのPC幅では、最近の投票・書き込みをページの右端まで広げるので、このボタンは見出しの行の右上に置く */}
+      <Button
+        component={RouterLink}
+        to="/works/new"
+        variant="outlined"
+        startIcon={<AddIcon />}
+        sx={{
+          height: 44,
+          flexShrink: 0,
+          alignSelf: { xs: 'flex-start', sm: 'auto' },
+          ...(!baseTagId && { position: { lg: 'absolute' }, top: { lg: 0 }, right: { lg: 0 } }),
+        }}
+      >
         作品を追加
       </Button>
       </Stack>

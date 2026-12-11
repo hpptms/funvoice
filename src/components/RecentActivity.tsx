@@ -68,8 +68,7 @@ export default function RecentActivity() {
         flexDirection: 'column',
         flex: 1,
         minWidth: 0,
-        maxWidth: 460,
-        mr: 1,
+        // 右端は下の検索欄・並び替えなど、ほかの部品の右端にそろえる（幅の上限・右の余白は付けない）
         // 上端を左のランキングボタンの上端（mt: 2）にそろえ、下端は左のリンクの行まで伸ばす（親が stretch）
         mt: 2,
       }}
