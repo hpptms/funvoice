@@ -193,7 +193,7 @@ export default function WorksPage({ baseTagId }: { baseTagId?: number }) {
           {pageTag ? tagPageDescription(pageTag, data?.total) : TOP_LEAD}
         </Typography>
         {/* トップのPC幅では、ランキング・下のリンクの右の空きに最近の投票・書き込みを出す */}
-        <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 3 }}>
+        <Box sx={{ display: 'flex', alignItems: 'stretch', gap: 3 }}>
         <Box sx={{ flexShrink: 0, maxWidth: '100%' }}>
         {(isSeasonName(season) || !baseTagId) && (
           // トップは4つを2列×2段に並べる（スマホは短い名前にして画面の幅に収める）。放送時期のページは2つを横に並べる

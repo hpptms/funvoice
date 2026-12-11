@@ -8,8 +8,8 @@ import { formatRelative } from '../lib/format'
 import { useRetro } from '../lib/styleMode'
 import { PIXEL_FONT } from '../theme'
 
-/** 表示する件数（ランキングのボタンと下のリンクの2段分の高さに収まる数） */
-const ROWS = 3
+/** 表示する件数（ランキングのボタン2段と下のリンクの高さに収まる数。backend の activityLimit 以下） */
+const ROWS = 5
 /** コメントの1ページの件数（backend の postsPerPage と同じ） */
 const POSTS_PER_PAGE = 100
 
@@ -70,16 +70,16 @@ export default function RecentActivity() {
         minWidth: 0,
         maxWidth: 460,
         mr: 1,
-        // 左のランキングボタン・リンクより少し下げる
-        position: 'relative',
-        top: 10,
+        // 上端を左のランキングボタンの上端（mt: 2）にそろえ、下端は左のリンクの行まで伸ばす（親が stretch）
+        mt: 2,
       }}
     >
       <Box
         sx={{
           position: 'relative',
-          // 中身が読み込まれる前後で高さが変わらないよう固定（CLS対策）
-          height: ROWS * 20 + 18 + 10 + 6,
+          // 高さは左のボタン・リンクに合わせる（中身が読み込まれる前後で変わらないのでCLSも起きない）
+          flex: 1,
+          minHeight: ROWS * 20 + 18 + 10 + 6,
           px: 1.5,
           py: '5px',
           overflow: 'hidden',
