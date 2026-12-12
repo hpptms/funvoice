@@ -154,8 +154,10 @@ function useFrameBlocked(frameRef: React.RefObject<HTMLElement | null>, active: 
   }, [skip])
   useEffect(() => {
     if (!active) return
-    const el = frameRef.current
     return checkRepeatedly(() => {
+      // 確かめるたびに今の枠を見る（レトロ／シンプルの切り替えで枠が作り直されると、前の枠はページから外れるため。
+      // 最初に取った枠を見続けると「取り除かれた」と誤判定する）
+      const el = frameRef.current
       if (!el || skipRef.current) return
       const cs = getComputedStyle(el)
       if (!el.isConnected || cs.display === 'none' || cs.visibility === 'hidden') setBlocked(true)
@@ -331,7 +333,10 @@ export function FloatingAd() {
   const frameRef = useRef<HTMLElement>(null)
   const frameBlocked = useFrameBlocked(frameRef, active, false)
   if (!active || !ad) return null
-  const house = <HouseBanner width={ad.pc.width} height={ad.pc.height} />
+  // 案内は 250x250 以上にする（150x150 などの小さい素材の大きさだと文字が窮屈になる）
+  const houseWidth = Math.max(ad.pc.width, 250)
+  const houseHeight = Math.max(ad.pc.height, 250)
+  const house = <HouseBanner width={houseWidth} height={houseHeight} />
   // 広告を表示できなかったら、同じ大きさの枠にサイトの案内を出す
   const content = blocked ? (
     house
@@ -348,7 +353,9 @@ export function FloatingAd() {
       bottom: 16,
       zIndex: (t: Theme) => t.zIndex.appBar - 1,
     } as const
-    const label = fallback ? 'FunVoice' : '広告'
+    // 広告の代わりにサポーターの案内を出しているときは「広告」ではなく「お知らせ」
+    const isHouse = fallback || blocked
+    const label = isHouse ? 'お知らせ' : '広告'
     // レトロ: 作品カードと同じ、タイトルバー付きのウィンドウ（黒い太枠＋ハード影。× で閉じる）
     if (retro)
       return (
@@ -362,7 +369,7 @@ export function FloatingAd() {
             <Box component="span" sx={{ bgcolor: 'primary.main', color: '#fff', px: 0.5, py: 0.25, mr: 0.75 }}>
               {label}
             </Box>
-            {fallback ? 'support.exe' : 'sponsor.exe'}
+            {isHouse ? 'support.exe' : 'sponsor.exe'}
           </TitleBar>
           {/* 150x150 などタイトルバーより狭い素材は、ウィンドウの中央に置く */}
           <Box sx={{ position: 'relative', lineHeight: 0, display: 'flex', justifyContent: 'center' }}>{body}</Box>
@@ -373,7 +380,7 @@ export function FloatingAd() {
         ref={fallback ? undefined : frameRef}
         component={fallback ? 'div' : 'aside'}
         aria-label={fallback ? undefined : 'PR'}
-        sx={{ ...common, width: ad.pc.width, bgcolor: 'background.paper', boxShadow: 3, borderRadius: 1, overflow: 'hidden' }}
+        sx={{ ...common, width: isHouse ? houseWidth : ad.pc.width, bgcolor: 'background.paper', boxShadow: 3, borderRadius: 1, overflow: 'hidden' }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 1, height: 24, fontSize: 11, color: 'text.secondary' }}>
           {label}
