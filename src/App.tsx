@@ -3,9 +3,9 @@ import Layout from './components/Layout'
 import { usePageViewTracking } from './lib/analytics'
 import {
   AddWorkPage,
-  AdminPage,
   AuthPage,
   ContactPage,
+  DecoyAdminPage,
   FinalesPage,
   LoungePage,
   MyPage,
@@ -60,7 +60,8 @@ export default function App() {
         <Route path="studios/:name" element={<PersonPage key="studio" kind="studio" />} />
         <Route path="finales" element={<FinalesPage />} />
         <Route path="sequels" element={<SequelsPage />} />
-        <Route path="admin" element={<AdminPage />} />
+        {/* /admin はおとり。本物の管理画面は公開サイトに含めず、バックエンドから配信する（src/admin） */}
+        <Route path="admin" element={<DecoyAdminPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

@@ -16,6 +16,11 @@ export interface Env {
   /** 正規URL（canonical）に使うサイトのURL。未設定ならリクエストのオリジン。これ以外のホストからのアクセスは _middleware で拒否する */
   SITE_URL?: string
   /**
+   * 管理画面の公開パス（先頭の / なし）。シークレットとして登録し、リポジトリには書かない。
+   * このパスへのアクセスだけをバックエンドの管理画面（/admin-ui）へ中継する（functions/_middleware.ts）。未設定なら管理画面は開けない
+   */
+  ADMIN_PATH?: string
+  /**
    * Cloudflare Access のサービストークン（任意）。API_ORIGIN を Access で保護すると、
    * このトークンを持たないリクエストは Cloudflare の入口で止まり、Macまで届かない
    */

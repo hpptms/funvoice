@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Card, CardContent, Checkbox, Chip, FormControlLabel, Link, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link as RouterLink, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { MEDIA_LABEL, TAG_KIND_LABEL, api, getAdminToken, setAdminToken, type TagKind, type Work } from '../api/client'
 import AdminMediaEditor from '../components/works/AdminMediaEditor'
 import { EditRow } from '../components/works/EditHistory'
@@ -227,7 +227,7 @@ function WorkMediaManager() {
             <Box key={w.id} sx={{ borderTop: 1, borderColor: 'divider', pt: 1 }}>
               <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Link component={RouterLink} to={`/works/${w.id}`} sx={{ wordBreak: 'break-all' }}>
+                  <Link href={`/works/${w.id}`} sx={{ wordBreak: 'break-all' }}>
                     {w.title}
                   </Link>
                   <Typography variant="caption" color="text.secondary" component="div">
@@ -296,7 +296,7 @@ function PendingWorks() {
           {data?.works.map((w) => (
             <Stack key={w.id} direction={{ xs: 'column', sm: 'row' }} sx={{ gap: 1, alignItems: { sm: 'center' }, borderTop: 1, borderColor: 'divider', pt: 1 }}>
               <Box sx={{ flex: 1 }}>
-                <Link component={RouterLink} to={`/works/${w.id}`}>
+                <Link href={`/works/${w.id}`}>
                   {w.title}
                 </Link>
                 <Typography variant="caption" color="text.secondary" component="div">
@@ -339,6 +339,7 @@ function RecentEdits() {
         {data?.edits.length === 0 && <Typography color="text.secondary">まだ編集はありません</Typography>}
         {data?.edits.map((e) => (
           <EditRow
+            external
             key={e.id}
             edit={e}
             showWork
@@ -383,9 +384,9 @@ function SequelManager() {
                   {formatDateTime(a.announcedAt, false)}・{a.source === 'auto' ? '自動' : '管理者'}・発表時点 続編希望{a.sequelVotes}票
                 </Typography>
                 <Typography variant="body2">
-                  <Link component={RouterLink} to={`/works/${a.work.id}`}>{a.work.title}</Link>
+                  <Link href={`/works/${a.work.id}`}>{a.work.title}</Link>
                   {' → '}
-                  {a.sequelWork ? <Link component={RouterLink} to={`/works/${a.sequelWork.id}`}>{a.sequelWork.title}</Link> : '（作品なし）'}
+                  {a.sequelWork ? <Link href={`/works/${a.sequelWork.id}`}>{a.sequelWork.title}</Link> : '（作品なし）'}
                   {a.note && `（${a.note}）`}
                 </Typography>
               </Box>
@@ -477,7 +478,7 @@ function ReportManager() {
           {data?.reports.map((r) => (
             <Box key={r.postId} sx={{ border: 1, borderColor: 'divider', p: 1.5 }}>
               <Typography variant="body2" color="text.secondary">
-                <Link component={RouterLink} to={`/threads/${r.threadId}#p${r.no}`}>
+                <Link href={`/threads/${r.threadId}#p${r.no}`}>
                   {r.threadTitle} / {r.no}番
                 </Link>
                 {'　'}

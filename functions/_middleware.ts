@@ -4,7 +4,7 @@
 // - ページの GET/HEAD は funvoice.jp へ 301（SEO上の重複ページも防ぐ）
 // - それ以外のメソッドは 403
 // ローカルの wrangler pages dev（localhost / 127.0.0.1）だけは例外として通す。
-import { PAGE_MARKER, SECURITY_HEADERS, type Env } from '../edge/lib'
+import { PAGE_MARKER, SECURITY_HEADERS, backendHeaders, type Env } from '../edge/lib'
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
 
@@ -12,7 +12,11 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, next }) => {
   if (!env.SITE_URL) return next()
   const site = new URL(env.SITE_URL)
   const url = new URL(request.url)
-  if (url.hostname === site.hostname || LOCAL_HOSTS.has(url.hostname)) return notFoundGuard(url, assetGuard(url, await next()))
+  if (url.hostname === site.hostname || LOCAL_HOSTS.has(url.hostname)) {
+    const admin = await adminUI(request, env, url)
+    if (admin) return admin
+    return notFoundGuard(url, assetGuard(url, await next()))
+  }
 
   const method = request.method.toUpperCase()
   if (url.pathname.startsWith('/api/') || (method !== 'GET' && method !== 'HEAD')) {
@@ -56,4 +60,41 @@ const GOOGLE_VERIFY = /^\/google[0-9a-f]{16}$/
 
 function isHtml(res: Response): boolean {
   return (res.headers.get('Content-Type') ?? '').includes('text/html')
+}
+
+// 管理画面は公開サイト（dist/）に含めず、秘密のパス（ADMIN_PATH）へのアクセスだけをバックエンドの /admin-ui へ中継する。
+// パスが一致しなければ null（通常のページとして扱われ、存在しないパスなら404になる）
+async function adminUI(request: Request, env: Env, url: URL): Promise<Response | null> {
+  const p = (env.ADMIN_PATH ?? '').replace(/^\/+|\/+$/g, '')
+  if (!p) return null
+  const base = '/' + p
+  if (url.pathname !== base && !url.pathname.startsWith(base + '/')) return null
+
+  const noStore = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }
+  const method = request.method.toUpperCase()
+  if (method !== 'GET' && method !== 'HEAD') return new Response('Method Not Allowed', { status: 405, headers: noStore })
+  // ファイルは相対パス（./assets/...）で参照しているので、末尾に / を付けた URL で開く
+  if (url.pathname === base) return new Response(null, { status: 302, headers: { ...noStore, Location: base + '/' } })
+
+  let res: Response
+  try {
+    res = await fetch(new URL('/admin-ui' + url.pathname.slice(base.length), env.API_ORIGIN), {
+      method,
+      // 閲覧者のCookie等は転送しない（管理APIの認証はブラウザが /api に付けるトークンで行う）
+      headers: backendHeaders(env, request),
+      redirect: 'manual',
+    })
+  } catch {
+    return new Response('サーバーに接続できません', { status: 503, headers: noStore })
+  }
+  const headers = new Headers(SECURITY_HEADERS)
+  for (const h of ['Content-Type', 'Content-Length', 'Cache-Control', 'ETag', 'Last-Modified']) {
+    const v = res.headers.get(h)
+    if (v) headers.set(h, v)
+  }
+  headers.set('X-Robots-Tag', 'noindex, nofollow')
+  // 管理画面のURLを外部サイトへ Referer で渡さない
+  headers.set('Referrer-Policy', 'no-referrer')
+  if (!res.ok) headers.set('Cache-Control', 'no-store')
+  return new Response(method === 'HEAD' ? null : res.body, { status: res.status, headers })
 }

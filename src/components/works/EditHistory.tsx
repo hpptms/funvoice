@@ -8,7 +8,18 @@ import { formatDateTime } from '../../lib/format'
 import { useRetro } from '../../lib/styleMode'
 
 /** 編集履歴の1行。管理者には「元に戻す」「この人の編集をまとめて戻す」を出す */
-export function EditRow({ edit, onReverted, showWork }: { edit: WorkEdit; onReverted?: () => void; showWork?: boolean }) {
+/** external: 公開サイトの外（管理画面）で使うとき。作品へのリンクを通常のページ遷移にする */
+export function EditRow({
+  edit,
+  onReverted,
+  showWork,
+  external,
+}: {
+  edit: WorkEdit
+  onReverted?: () => void
+  showWork?: boolean
+  external?: boolean
+}) {
   const isAdmin = !!getAdminToken()
   const revert = useMutation({ mutationFn: () => api.admin.revertEdit(edit.id), onSuccess: () => onReverted?.() })
   const revertAll = useMutation({ mutationFn: () => api.admin.revertEditor(edit.id), onSuccess: () => onReverted?.() })
@@ -25,7 +36,7 @@ export function EditRow({ edit, onReverted, showWork }: { edit: WorkEdit; onReve
           {edit.isAdmin ? '管理者' : `ID:${edit.editorId}`}
         </Box>
         {showWork && (
-          <Box component={RouterLink} to={`/works/${edit.workId}`} sx={{ mr: 1, color: 'secondary.main' }}>
+          <Box component={RouterLink} to={`/works/${edit.workId}`} reloadDocument={external} sx={{ mr: 1, color: 'secondary.main' }}>
             {edit.workTitle}
           </Box>
         )}

@@ -1,4 +1,4 @@
-// /admin  管理画面は検索エンジンに載せない
+// /admin  おとりの管理ログイン画面（本物はバックエンドから配信。functions/_middleware.ts の ADMIN_PATH）。検索エンジンには載せない
 import { renderPage, siteOrigin, type Env, headOf } from '../edge/lib'
 
 export const onRequestGet: PagesFunction<Env> = ({ request, env }) =>

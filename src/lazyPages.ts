@@ -2,7 +2,7 @@ import { lazyPage } from './lib/lazyPage'
 
 // よく開かれるページ（トップ・作品・スレッド）は最初のJSに含め、それ以外は開いたときに読み込む
 export const AddWorkPage = lazyPage(() => import('./pages/AddWorkPage'))
-export const AdminPage = lazyPage(() => import('./pages/AdminPage'))
+export const DecoyAdminPage = lazyPage(() => import('./pages/DecoyAdminPage'))
 export const AuthPage = lazyPage(() => import('./pages/AuthPage'))
 export const MyPage = lazyPage(() => import('./pages/MyPage'))
 export const NotificationsPage = lazyPage(() => import('./pages/NotificationsPage'))
@@ -19,7 +19,7 @@ export const PeopleIndexPage = lazyPage(() => import('./pages/PeopleIndexPage'))
 
 const LAZY_ROUTES: [RegExp, () => Promise<unknown>][] = [
   [/^\/works\/new\/?$/, AddWorkPage.preload],
-  [/^\/admin\/?$/, AdminPage.preload],
+  [/^\/admin\/?$/, DecoyAdminPage.preload],
   [/^\/(register|login)\/?$/, AuthPage.preload],
   [/^\/mypage\/?$/, MyPage.preload],
   [/^\/notifications\/?$/, NotificationsPage.preload],

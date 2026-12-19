@@ -8,6 +8,8 @@
     "build": "tsc -b && tsc -p functions/tsconfig.json && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "build:admin": "tsc -b && vite build -c vite.admin.config.ts",
+    "dev:admin": "vite -c vite.admin.config.ts",
     "typecheck:functions": "tsc -p functions/tsconfig.json",
     "preview:pages": "vite build && wrangler pages dev dist --port 8788",
     "test": "vitest run"

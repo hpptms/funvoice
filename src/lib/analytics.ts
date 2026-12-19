@@ -10,7 +10,7 @@ import { installCollectRewrite } from './collectRewrite'
 const GTM_SRC = '/gt.js'
 const COLLECT_PATH = '/k'
 
-// 管理画面は計測しない
+// おとりの管理画面は計測しない（本物の管理画面は別アプリで、計測のコードを含まない）
 const EXCLUDED = /^\/admin(\/|$)/
 
 // 本番ビルドだけで計測する（ローカル開発・プレビューのアクセスを混ぜない）
