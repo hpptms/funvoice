@@ -1,3 +1,4 @@
+import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import {
   Alert,
@@ -30,6 +31,7 @@ import ThreadSection from '../components/bbs/ThreadSection'
 import AdminMediaEditor from '../components/works/AdminMediaEditor'
 import AdminSequelForm from '../components/works/AdminSequelForm'
 import EmbedCode from '../components/works/EmbedCode'
+import SequelNotifyPrompt from '../components/works/SequelNotifyPrompt'
 import SequelSection from '../components/works/SequelSection'
 import EditHistory from '../components/works/EditHistory'
 import RelatedWorks from '../components/works/RelatedWorks'
@@ -208,6 +210,7 @@ export default function WorkDetailPage() {
               : `まもなく最終回（${finale.label}の予定）。見届けたら投票しよう！`}
           </Alert>
         )}
+        <BbsJumpButton workId={work.id} />
         <Box sx={{ mt: 2 }}>
           <WorkMedia work={work} />
         </Box>
@@ -247,8 +250,13 @@ export default function WorkDetailPage() {
                 </Button>
               </Stack>
               <ShareButtons url={`${window.location.origin}/works/${work.id}`} text={`${shareText}${rankText}`} />
+              <Button startIcon={<ForumOutlinedIcon />} color="secondary" onClick={scrollToBbs} sx={{ mt: 1, minHeight: 44 }}>
+                感想を掲示板に書く（登録不要）
+              </Button>
             </Box>
           )}
+          {/* 続編がもうある作品では出さない */}
+          {myVote?.choice === 'sequel' && !work.sequel?.works.length && <SequelNotifyPrompt />}
         </Window>
 
         <Window file="stats.log" title={`「${work.title}」${phrase}希望の声`}>
@@ -286,6 +294,11 @@ export default function WorkDetailPage() {
         </Box>
       </Box>
 
+      {/* 掲示板は下の方にあると気づかれないので、投票のすぐ下に置く。scrollMarginTop は上に固定されるヘッダーの分 */}
+      <Box id={BBS_ID} sx={{ scrollMarginTop: 72 }}>
+        <ThreadSection workId={work.id} workTitle={work.title} />
+      </Box>
+
       <SequelSection work={work} />
 
       {(dataRows.length > 0 || cast.length > 0 || (work.series?.length ?? 0) > 0) && (
@@ -321,7 +334,6 @@ export default function WorkDetailPage() {
         <EditHistory workId={work.id} />
       </Window>
 
-      <ThreadSection workId={work.id} workTitle={work.title} />
       {(work.seasonWorks?.length ?? 0) > 0 && seasonTag && (
         <Window file="season.txt" title={`同じ${seasonTag.name}のアニメ`}>
           <RelatedWorks works={work.seasonWorks ?? []} />
@@ -349,6 +361,23 @@ export default function WorkDetailPage() {
       )}
       {getAdminToken() && <AdminWorkControls work={work} />}
     </Stack>
+  )
+}
+
+const BBS_ID = 'bbs'
+
+function scrollToBbs() {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.getElementById(BBS_ID)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+}
+
+/** 作品名の下の「掲示板へ」ボタン。トピックがあれば件数も出す（一覧は ThreadSection と同じ問い合わせを共有する） */
+function BbsJumpButton({ workId }: { workId: number }) {
+  const { data } = useQuery({ queryKey: ['threads', workId, 'active'], queryFn: () => api.listThreads(workId, 'active') })
+  return (
+    <Button variant="outlined" color="secondary" startIcon={<ForumOutlinedIcon />} onClick={scrollToBbs} sx={{ mt: 1.5, minHeight: 44 }}>
+      この作品の掲示板で語る{data && data.total > 0 ? `（${data.total}件）` : ''}
+    </Button>
   )
 }
 

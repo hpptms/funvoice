@@ -14,3 +14,8 @@ export function useSetMe() {
   const qc = useQueryClient()
   return (user: User | null) => qc.setQueryData(ME_KEY, user)
 }
+
+/** ログイン前にこのブラウザで入れた票をアカウントに引き継ぐ（サーバーは投票履歴の取得時に結び付ける）。失敗してもログインは続ける */
+export async function claimBrowserVotes(): Promise<void> {
+  await api.me.votes().catch(() => undefined)
+}

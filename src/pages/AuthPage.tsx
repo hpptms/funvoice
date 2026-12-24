@@ -6,7 +6,7 @@ import { api } from '../api/client'
 import IconPicker from '../components/account/IconPicker'
 import Turnstile, { type TurnstileHandle } from '../components/account/Turnstile'
 import { Prompt } from '../components/Retro'
-import { useMe, useSetMe } from '../lib/auth'
+import { claimBrowserVotes, useMe, useSetMe } from '../lib/auth'
 import { hasIconChoice, iconChoiceError, saveIcon, type IconChoice } from '../lib/iconUpload'
 import { usePageMeta } from '../lib/pageMeta'
 
@@ -36,8 +36,14 @@ export default function AuthPage({ mode }: { mode: 'register' | 'login' }) {
 
   const mutation = useMutation({
     mutationFn: async () => {
-      if (!register) return { user: (await api.auth.login(username, password)).user, iconError: '' }
+      if (!register) {
+        const { user } = await api.auth.login(username, password)
+        // 元のページに戻る場合はマイページを通らないので、ここで票を引き継ぐ（続編決定の通知の宛先になる）
+        if (from) await claimBrowserVotes()
+        return { user, iconError: '' }
+      }
       let user = (await api.auth.register({ username, password, passwordConfirm: confirm, turnstileToken: token })).user
+      if (from) await claimBrowserVotes()
       // アイコンは登録できてから設定する（失敗しても登録は済んでいるので、マイページで設定し直してもらう）
       let iconError = ''
       if (hasIconChoice(icon)) {
@@ -51,7 +57,7 @@ export default function AuthPage({ mode }: { mode: 'register' | 'login' }) {
     },
     onSuccess: ({ user, iconError }) => {
       setMe(user)
-      if (from && !iconError && !register) navigate(from, { replace: true })
+      if (from && !iconError) navigate(from, { replace: true })
       else navigate('/mypage', { replace: true, state: iconError ? { iconError } : undefined })
     },
     // 人間チェックのトークンは1回しか使えないので、失敗したらやり直す
@@ -92,7 +98,7 @@ export default function AuthPage({ mode }: { mode: 'register' | 'login' }) {
           >
             {register && (
               <Typography variant="body2" color="text.secondary">
-                登録すると、掲示板のコメントにアイコンを表示できます（ログイン中に書いたコメントのみ）。メールアドレスは不要です。
+                登録すると、続編希望に投票した作品の続編決定の通知を受け取れます。掲示板のコメントにアイコンも表示できます（ログイン中に書いたコメントのみ）。メールアドレスは不要です。
               </Typography>
             )}
             <TextField
@@ -162,14 +168,14 @@ export default function AuthPage({ mode }: { mode: 'register' | 'login' }) {
               {register ? (
                 <>
                   登録済みの方は{' '}
-                  <Link component={RouterLink} to="/login">
+                  <Link component={RouterLink} to="/login" state={{ from }}>
                     ログイン
                   </Link>
                 </>
               ) : (
                 <>
                   はじめての方は{' '}
-                  <Link component={RouterLink} to="/register">
+                  <Link component={RouterLink} to="/register" state={{ from }}>
                     ユーザー登録
                   </Link>
                 </>

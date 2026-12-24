@@ -25,6 +25,10 @@ import { useRetro } from '../../lib/styleMode'
 import { Window } from '../Retro'
 import PostForm, { type PostInput } from './PostForm'
 
+/** まだトピックが無い作品で、ひと押しで書き始められるようにする題名の候補 */
+const starterTitles = (workTitle: string) =>
+  ['の感想を語ろう', 'の好きなキャラ・好きなシーン', 'の続きで見たいこと'].map((s) => `「${[...workTitle].slice(0, 40).join('')}」${s}`)
+
 const SORT_LABEL: Record<ThreadSort, string> = { active: '最新コメント', new: '新着', popular: 'コメント数' }
 
 /**
@@ -35,6 +39,11 @@ export default function ThreadSection({ workId, workTitle }: { workId: number; w
   const retro = useRetro()
   const [sort, setSort] = useState<ThreadSort>('active')
   const [creating, setCreating] = useState(false)
+  const [draftTitle, setDraftTitle] = useState('')
+  const open = (title = '') => {
+    setDraftTitle(title)
+    setCreating(true)
+  }
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['threads', workId, sort],
     queryFn: () => api.listThreads(workId, sort),
@@ -42,6 +51,11 @@ export default function ThreadSection({ workId, workTitle }: { workId: number; w
 
   return (
     <Window file={workId ? 'bbs/' : 'lounge/'} title={workId ? '語りたい人の掲示板' : 'トピック一覧'}>
+      {workId > 0 && (
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5, overflowWrap: 'anywhere' }}>
+          {retro && '> '}「{workTitle}」について自由に話せる掲示板です。登録不要・匿名で書き込めます。
+        </Typography>
+      )}
       {/* スマホ: ボタン → タブ（全幅）の2段 / タブレット以上: 横並び */}
       <Stack direction={{ xs: 'column-reverse', sm: 'row' }} sx={{ alignItems: { xs: 'stretch', sm: 'center' }, gap: 1, mb: 1 }}>
         <Tabs
@@ -54,7 +68,7 @@ export default function ThreadSection({ workId, workTitle }: { workId: number; w
             <Tab key={s} value={s} label={SORT_LABEL[s]} />
           ))}
         </Tabs>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreating(true)} sx={{ height: 44, flexShrink: 0 }}>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={() => open()} sx={{ height: 44, flexShrink: 0 }}>
           トピックを立てる
         </Button>
       </Stack>
@@ -62,9 +76,20 @@ export default function ThreadSection({ workId, workTitle }: { workId: number; w
       {isLoading && <CircularProgress size={24} sx={{ m: 2 }} />}
       {isError && <Alert severity="error">{(error as Error).message}</Alert>}
       {data && data.threads.length === 0 && (
-        <Typography color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>
-          {retro ? '> まだトピックがありません。最初のトピックを立てよう' : 'まだトピックがありません。最初のトピックを立ててみましょう。'}
-        </Typography>
+        <Box sx={{ py: 2, textAlign: 'center' }}>
+          <Typography color="text.secondary">
+            {retro ? '> まだトピックがありません。最初のトピックを立てよう' : 'まだトピックがありません。最初のトピックを立ててみましょう。'}
+          </Typography>
+          {workId > 0 && (
+            <Stack direction={{ xs: 'column', sm: 'row' }} useFlexGap sx={{ mt: 1.5, gap: 1, flexWrap: 'wrap', justifyContent: 'center' }}>
+              {starterTitles(workTitle).map((t) => (
+                <Button key={t} variant="outlined" color="secondary" onClick={() => open(t)} sx={{ minHeight: 44 }}>
+                  {t.slice(t.lastIndexOf('」') + 2)}
+                </Button>
+              ))}
+            </Stack>
+          )}
+        </Box>
       )}
 
       <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
@@ -103,7 +128,15 @@ export default function ThreadSection({ workId, workTitle }: { workId: number; w
         ))}
       </Box>
 
-      <CreateThreadDialog workId={workId} workTitle={workTitle} open={creating} onClose={() => setCreating(false)} />
+      {/* key: 題名の候補から開いたとき、入力欄をその題名で作り直す */}
+      <CreateThreadDialog
+        key={draftTitle}
+        workId={workId}
+        workTitle={workTitle}
+        initialTitle={draftTitle}
+        open={creating}
+        onClose={() => setCreating(false)}
+      />
     </Window>
   )
 }
@@ -111,18 +144,20 @@ export default function ThreadSection({ workId, workTitle }: { workId: number; w
 function CreateThreadDialog({
   workId,
   workTitle,
+  initialTitle,
   open,
   onClose,
 }: {
   workId: number
   workTitle: string
+  initialTitle: string
   open: boolean
   onClose: () => void
 }) {
   const fullScreen = useMediaQuery((t: Theme) => t.breakpoints.down('sm'))
   const qc = useQueryClient()
   const navigate = useNavigate()
-  const [title, setTitle] = useState('')
+  const [title, setTitle] = useState(initialTitle)
   const [body, setBody] = useState('')
   const mutation = useMutation({
     mutationFn: (input: PostInput) => api.createThread(workId, { title: title.trim(), ...input }),
