@@ -216,7 +216,16 @@ export default function WorkDetailPage() {
         </Box>
       </Box>
 
-      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, alignItems: 'start' }}>
+      {/* スマホ・タブレット: 投票 → 集計 → 掲示板 の縦並び / PC: 左に投票と掲示板、右に集計（2行ぶん） */}
+      <Box
+        sx={{
+          display: 'grid',
+          gap: 3,
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+          gridTemplateRows: { md: 'auto 1fr' },
+          alignItems: 'start',
+        }}
+      >
         <Window file="vote.exe" title="あなたの声">
           <ToggleButtonGroup
             exclusive
@@ -259,7 +268,7 @@ export default function WorkDetailPage() {
           {myVote?.choice === 'sequel' && !work.sequel?.works.length && <SequelNotifyPrompt />}
         </Window>
 
-        <Window file="stats.log" title={`「${work.title}」${phrase}希望の声`}>
+        <Window file="stats.log" title={`「${work.title}」${phrase}希望の声`} sx={{ gridColumn: { md: 2 }, gridRow: { md: '1 / span 2' } }}>
           <VoteTally tally={work.tally} />
           {/* 票が少ないうちは、Annictの記録数で「見ている人は多い作品」であることを示して最初の票を後押しする（少ない数字は逆効果なので出さない） */}
           {sequel + complete < FEW_VOTES && work.watchersCount >= MIN_WATCHERS && (
@@ -282,6 +291,11 @@ export default function WorkDetailPage() {
             </Typography>
           )}
         </Window>
+
+        {/* 掲示板は下の方にあると気づかれないので、投票のすぐ下に置く。scrollMarginTop は上に固定されるヘッダーの分 */}
+        <Box id={BBS_ID} sx={{ scrollMarginTop: 72, minWidth: 0, gridColumn: { md: 1 }, gridRow: { md: 2 } }}>
+          <ThreadSection workId={work.id} workTitle={work.title} />
+        </Box>
       </Box>
 
       <Box>
@@ -292,11 +306,6 @@ export default function WorkDetailPage() {
         <Box sx={{ mt: 1 }}>
           <EmbedCode work={work} />
         </Box>
-      </Box>
-
-      {/* 掲示板は下の方にあると気づかれないので、投票のすぐ下に置く。scrollMarginTop は上に固定されるヘッダーの分 */}
-      <Box id={BBS_ID} sx={{ scrollMarginTop: 72 }}>
-        <ThreadSection workId={work.id} workTitle={work.title} />
       </Box>
 
       <SequelSection work={work} />

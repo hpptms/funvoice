@@ -56,8 +56,11 @@ export default function ThreadSection({ workId, workTitle }: { workId: number; w
           {retro && '> '}「{workTitle}」について自由に話せる掲示板です。登録不要・匿名で書き込めます。
         </Typography>
       )}
-      {/* スマホ: ボタン → タブ（全幅）の2段 / タブレット以上: 横並び */}
-      <Stack direction={{ xs: 'column-reverse', sm: 'row' }} sx={{ alignItems: { xs: 'stretch', sm: 'center' }, gap: 1, mb: 1 }}>
+      {/* スマホ: ボタン → タブ（全幅）の2段 / タブレット以上: 横並び。作品ページのPCでは左半分の幅なので、狭い間（md）は2段にする */}
+      <Stack
+        direction={{ xs: 'column-reverse', sm: 'row', md: workId ? 'column-reverse' : 'row', lg: 'row' }}
+        sx={{ alignItems: { xs: 'stretch', sm: 'center', md: workId ? 'stretch' : 'center', lg: 'center' }, gap: 1, mb: 1 }}
+      >
         <Tabs
           value={sort}
           onChange={(_, v: ThreadSort) => setSort(v)}
