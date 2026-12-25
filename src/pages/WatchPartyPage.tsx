@@ -97,7 +97,11 @@ function WatchParty() {
 
   return (
     <Stack spacing={2}>
-      <Alert severity="warning">β版です。動作が不安定なことや、予告なく内容が変わることがあります。</Alert>
+      <Alert severity="warning">
+        β版です。動作が不安定なことや、予告なく内容が変わることがあります。
+        <br />
+        ※めちゃくちゃ原始的な方法で一緒に見れます！
+      </Alert>
       {(roomId || creating) && me === undefined ? (
         <CircularProgress sx={{ alignSelf: 'center' }} />
       ) : roomId && name !== null ? (
