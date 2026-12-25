@@ -19,19 +19,24 @@ export default function OpenVideoDialog({
 
   return (
     <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>{step === 'ask' ? `この部屋は ${service.name} で視聴します` : `視聴には ${service.name} の契約が必要です`}</DialogTitle>
+      <DialogTitle>{step === 'ask' ? `この部屋は ${service.name} で視聴します` : `視聴には ${service.name} の契約が必要${service.partlyFree ? 'な場合があります' : 'です'}`}</DialogTitle>
       <DialogContent>
         {step === 'ask' ? (
           <Stack spacing={1.5}>
             <Typography>{service.name} を契約していますか？</Typography>
             <Button variant="contained" size="large" onClick={onSubscribed}>
-              契約済み → 動画を開く
+              {service.partlyFree ? '契約済み・無料で見られる話 → 動画を開く' : '契約済み → 動画を開く'}
             </Button>
             <Button variant="outlined" size="large" onClick={() => setStep('none')}>
               まだ契約していない
             </Button>
+            {service.partlyFree && (
+              <Typography variant="body2">
+                公式に無料で公開されている話は、契約していなくても見られます。途中で広告が入ると時間がズレるので、部屋の時計に合わせ直してください。
+              </Typography>
+            )}
             <Typography variant="caption" color="text.secondary">
-              「契約済み」の回答はこのブラウザに保存し、次回から確認を省きます。動画は {service.name} の公式ページで再生されます。
+              「{service.partlyFree ? '契約済み・無料で見られる話' : '契約済み'}」の回答はこのブラウザに保存し、次回から確認を省きます。動画は {service.name} の公式ページで再生されます。
             </Typography>
           </Stack>
         ) : (

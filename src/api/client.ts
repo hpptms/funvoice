@@ -528,7 +528,7 @@ export function setAdminToken(token: string) {
 /** 同時視聴の部屋（一覧用） */
 export interface WatchRoomSummary {
   id: string
-  service: 'unext' | 'hulu' | 'prime'
+  service: import('../lib/watchParty').ServiceId
   workId: number
   title: string
   episode: number

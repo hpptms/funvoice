@@ -62,3 +62,34 @@ describe('再生位置', () => {
     expect(parsePosition('12分75秒')).toBeNull()
   })
 })
+
+describe('追加したサービスのリンク', () => {
+  it.each([
+    ['danime', 'https://animestore.docomo.ne.jp/animestore/ci_pc?utm=x&partId=26609001&workId=26609', 'https://animestore.docomo.ne.jp/animestore/ci_pc?workId=26609&partId=26609001'],
+    ['danime', 'https://animestore.docomo.ne.jp/animestore/sc_d_pc?partId=26609001', 'https://animestore.docomo.ne.jp/animestore/sc_d_pc?partId=26609001'],
+    ['netflix', 'https://www.netflix.com/watch/81726715?trackId=1', 'https://www.netflix.com/watch/81726715'],
+    ['netflix', 'https://www.netflix.com/jp/title/81726714', 'https://www.netflix.com/jp/title/81726714'],
+    ['abema', 'https://abema.tv/video/episode/11-90_s1_p1', 'https://abema.tv/video/episode/11-90_s1_p1'],
+    ['dmmtv', 'https://tv.dmm.com/vod/playback/?season=abc1&content=def2&x=1', 'https://tv.dmm.com/vod/playback/?season=abc1&content=def2'],
+    ['dmmtv', 'https://tv.dmm.com/vod/detail/?season=abc1', 'https://tv.dmm.com/vod/detail/?season=abc1'],
+    ['disney', 'https://www.disneyplus.com/ja-jp/play/227fed4d-6671', 'https://www.disneyplus.com/ja-jp/play/227fed4d-6671'],
+    ['disney', 'https://www.disneyplus.com/ja-jp/browse/entity-227fed4d-6671', 'https://www.disneyplus.com/ja-jp/browse/entity-227fed4d-6671'],
+    ['bandai', 'https://www.b-ch.com/titles/6960/001', 'https://www.b-ch.com/titles/6960/001'],
+    ['fod', 'https://fod.fujitv.co.jp/title/70nn/70nn110001/', 'https://fod.fujitv.co.jp/title/70nn/70nn110001'],
+    ['niconico', 'https://www.nicovideo.jp/watch/so30406298?ref=x', 'https://www.nicovideo.jp/watch/so30406298'],
+  ] as const)('%s: %s', (id, input, want) => expect(parseWatchUrl(getService(id), input)).toBe(want))
+  it.each([
+    ['danime', 'https://animestore.docomo.ne.jp/animestore/ci_pc'],
+    ['danime', 'https://animestore.docomo.ne.jp/animestore/ci_pc?workId=%22%3E%3Cscript'],
+    ['danime', 'https://animestore.docomo.ne.jp/animestore/tp_pc?workId=1'],
+    ['netflix', 'https://www.netflix.com/browse'],
+    ['netflix', 'https://www.netflix.com.evil.example/watch/1'],
+    ['abema', 'https://abema.tv/now-on-air/abema-anime'],
+    ['dmmtv', 'https://tv.dmm.com/vod/detail/'],
+    ['dmmtv', 'https://www.dmm.com/vod/detail/?season=a'],
+    ['disney', 'https://www.disneyplus.com/ja-jp/browse/page-a00f'],
+    ['bandai', 'https://www.b-ch.com/'],
+    ['fod', 'https://fod.fujitv.co.jp/genre/anime'],
+    ['niconico', 'https://www.nicovideo.jp/watch/sm9'],
+  ] as const)('拒否 %s: %s', (id, input) => expect(parseWatchUrl(getService(id), input)).toBeNull())
+})

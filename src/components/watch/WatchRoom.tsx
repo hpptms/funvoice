@@ -414,7 +414,7 @@ export default function WatchRoom({
           />
           {isSubscribed && (
             <Typography variant="caption" component="div" sx={{ textAlign: 'center', mt: 1 }}>
-              {service.name}：契約済みと回答（
+              {service.name}：{service.partlyFree ? '見られる' : '契約済み'}と回答（
               <Link
                 component="button"
                 type="button"
@@ -441,7 +441,7 @@ export default function WatchRoom({
       )}
 
       <Alert severity="info">
-        動画は当サイトでは配信していません。各自が契約している {service.name} の公式ページで再生してください。画面共有やアカウントの貸し借りは禁止です。
+        動画は当サイトでは配信していません。各自が {service.name} の公式ページで再生してください{service.partlyFree ? '（契約が必要な話もあります）' : '（契約が必要です）'}。画面共有やアカウントの貸し借りは禁止です。
         <br />
         {AUTO_CLOSE_NOTE}
       </Alert>

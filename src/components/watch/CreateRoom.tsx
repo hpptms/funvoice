@@ -11,9 +11,6 @@ import { saveHostToken } from './useWatchRoom'
 
 const thumbOf = (w: Work) => w.image?.thumbUrl ?? (w.youtubeId ? `https://i.ytimg.com/vi/${encodeURIComponent(w.youtubeId)}/mqdefault.jpg` : NO_MEDIA_THUMB)
 
-/** 作品ページの「放送・配信した局」のうち、そのサービスの名前 */
-const CHANNEL: Record<ServiceId, RegExp> = { unext: /u-?next/i, hulu: /hulu/i, prime: /amazon|prime/i }
-
 /**
  * 部屋を作る画面。サービス → リンク → アニメ → 話数 の順に選ぶ。
  * リンク先の作品名は自動では調べず（各サービスの規約・robots.txt のため）、本人がリンクを開いて確かめられるボタンを置く（任意）
@@ -43,7 +40,7 @@ export default function CreateRoom({ onCreated, onBack }: { onCreated: (roomId: 
   // 登録したばかりで承認前の作品では、部屋を作れない
   const list = (works.data?.works ?? []).filter((w) => w.approved).slice(0, 8)
   const detail = useQuery({ queryKey: ['watch-work', work?.id], queryFn: () => api.getWork(work!.id), enabled: !!work, staleTime: 10 * 60_000 })
-  const recorded = !!serviceId && !!work && !!detail.data?.channels?.some((c) => CHANNEL[serviceId].test(c))
+  const recorded = !!service && !!work && !!detail.data?.channels?.some((c) => service.channel.test(c))
   const ep = /^\d{1,4}$/.test(episode) ? Number(episode) : 0
   const canCreate = !!service && !!work && !!url && ep > 0
   const create = useMutation({
@@ -77,14 +74,14 @@ export default function CreateRoom({ onCreated, onBack }: { onCreated: (roomId: 
       </Box>
 
       <Window title="1. 配信サービスを選ぶ" file="service.sel">
-        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' } }}>
+        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' } }}>
           {WATCH_SERVICES.map((s) => (
             <ButtonBase key={s.id} aria-pressed={serviceId === s.id} onClick={() => {
                 setServiceId(s.id)
                 setLink('')
-              }} sx={{ ...optionSx(serviceId === s.id), display: 'block' }}>
-              <Box sx={{ bgcolor: s.color, color: '#fff', py: 2.5, fontSize: 22, fontWeight: 700 }}>{s.name}</Box>
-              <Box sx={{ py: 1, fontSize: 13 }}>{serviceId === s.id ? '✓ 選択中' : '参加者も契約が必要'}</Box>
+              }} sx={{ ...optionSx(serviceId === s.id), display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start' }}>
+              <Box sx={{ bgcolor: s.color, color: '#fff', py: 2, px: 0.5, fontSize: 18, fontWeight: 700 }}>{s.name}</Box>
+              <Box sx={{ py: 1, fontSize: 13 }}>{serviceId === s.id ? '✓ 選択中' : s.partlyFree ? '無料の話もあり' : '参加者も契約が必要'}</Box>
             </ButtonBase>
           ))}
         </Box>

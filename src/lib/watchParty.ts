@@ -1,6 +1,7 @@
 /** 同時視聴（試作）の共通処理。動画は各サービスの公式ページで見てもらい、当サイトは時計とチャットだけを受け持つ */
 
-export type ServiceId = 'unext' | 'hulu' | 'prime'
+export type ServiceId =
+  | 'danime' | 'netflix' | 'unext' | 'prime' | 'abema' | 'dmmtv' | 'hulu' | 'disney' | 'bandai' | 'fod' | 'niconico'
 
 export interface WatchService {
   id: ServiceId
@@ -15,12 +16,44 @@ export interface WatchService {
   deny?: RegExp
   /** path に合った部分だけを使う（後ろに付く /ref=… を落とす） */
   trim?: boolean
+  /** 作品や話の番号が入る ? 以降の項目。これだけを残し、1つも無ければ断る（指定が無いサービスは ? 以降をすべて落とす） */
+  params?: string[]
+  /** 契約なしでも公式に無料で見られる話がある */
+  partlyFree?: boolean
+  /** 作品データの「放送・配信した局」のうち、このサービスを指す名前 */
+  channel: RegExp
   /** Google で作品ページを探すときに絞り込む場所 */
   searchSite: string
   hint: string
 }
 
+// 確認の内容は backend/internal/watch/rules.go の services と合わせる
 export const WATCH_SERVICES: WatchService[] = [
+  {
+    id: 'danime',
+    name: 'dアニメストア',
+    home: 'https://animestore.docomo.ne.jp/animestore/',
+    color: '#c2410c',
+    hosts: ['animestore.docomo.ne.jp'],
+    path: /^\/animestore\/(ci|ci_pc|sc_d_pc)$/,
+    trim: true,
+    params: ['workId', 'partId'],
+    channel: /^dアニメストア$/,
+    searchSite: 'animestore.docomo.ne.jp/animestore',
+    hint: 'https://animestore.docomo.ne.jp/animestore/ci_pc?workId=…&partId=…',
+  },
+  {
+    id: 'netflix',
+    name: 'Netflix',
+    home: 'https://www.netflix.com/jp/',
+    color: '#b00710',
+    hosts: ['www.netflix.com'],
+    path: /^\/(watch|([a-z]{2}(-[a-z]{2})?\/)?title)\/\d+/,
+    trim: true,
+    channel: /netflix/i,
+    searchSite: 'www.netflix.com/jp/title',
+    hint: 'https://www.netflix.com/watch/…',
+  },
   {
     id: 'unext',
     name: 'U-NEXT',
@@ -29,7 +62,46 @@ export const WATCH_SERVICES: WatchService[] = [
     hosts: ['video.unext.jp'],
     path: /^\/(play|title|episode)\/./,
     hint: 'https://video.unext.jp/play/…',
+    channel: /u-?next/i,
     searchSite: 'video.unext.jp/title',
+  },
+  {
+    id: 'prime',
+    name: 'Prime Video',
+    home: 'https://www.amazon.co.jp/gp/video/storefront',
+    color: '#3b5bdb',
+    hosts: ['www.amazon.co.jp'],
+    path: /^\/gp\/video\/detail\/[A-Za-z0-9.-]+/,
+    trim: true,
+    hint: 'https://www.amazon.co.jp/gp/video/detail/…',
+    channel: /amazon|prime/i,
+    searchSite: 'www.amazon.co.jp/gp/video/detail',
+  },
+  {
+    id: 'abema',
+    name: 'ABEMA',
+    home: 'https://abema.tv/',
+    color: '#33691e',
+    hosts: ['abema.tv'],
+    path: /^\/video\/(episode|title)\/[A-Za-z0-9_-]+/,
+    trim: true,
+    partlyFree: true,
+    channel: /abema/i,
+    searchSite: 'abema.tv/video',
+    hint: 'https://abema.tv/video/episode/…',
+  },
+  {
+    id: 'dmmtv',
+    name: 'DMM TV',
+    home: 'https://tv.dmm.com/vod/',
+    color: '#6d28d9',
+    hosts: ['tv.dmm.com'],
+    path: /^\/vod\/(detail|playback)\/?$/,
+    trim: true,
+    params: ['season', 'content'],
+    channel: /dmm/i,
+    searchSite: 'tv.dmm.com/vod/detail',
+    hint: 'https://tv.dmm.com/vod/playback/?season=…&content=…',
   },
   {
     id: 'hulu',
@@ -41,18 +113,60 @@ export const WATCH_SERVICES: WatchService[] = [
     path: /^\/./,
     deny: /^\/(static|static_next|_next|api|accounts?|profiles?|settings|signup|login|logout|about|devices|search|browse|display|features|playspeed|watchparty[^/]*)(\/|$)/i,
     hint: 'https://www.hulu.jp/…',
+    channel: /hulu/i,
     searchSite: 'www.hulu.jp',
   },
   {
-    id: 'prime',
-    name: 'Prime Video',
-    home: 'https://www.amazon.co.jp/gp/video/storefront',
-    color: '#3b5bdb',
-    hosts: ['www.amazon.co.jp'],
-    path: /^\/gp\/video\/detail\/[A-Za-z0-9.-]+/,
+    id: 'disney',
+    name: 'Disney+',
+    home: 'https://www.disneyplus.com/ja-jp',
+    color: '#0b2a6b',
+    hosts: ['www.disneyplus.com'],
+    path: /^\/(ja-jp\/)?(play\/|browse\/entity-)[A-Za-z0-9-]+/,
     trim: true,
-    hint: 'https://www.amazon.co.jp/gp/video/detail/…',
-    searchSite: 'www.amazon.co.jp/gp/video/detail',
+    channel: /disney\+/i,
+    searchSite: 'www.disneyplus.com/ja-jp/browse',
+    hint: 'https://www.disneyplus.com/ja-jp/play/…',
+  },
+  {
+    id: 'bandai',
+    name: 'バンダイチャンネル',
+    home: 'https://www.b-ch.com/',
+    color: '#00668a',
+    hosts: ['www.b-ch.com'],
+    path: /^\/titles\/\d+(\/\d+)?/,
+    trim: true,
+    partlyFree: true,
+    channel: /バンダイチャンネル/,
+    searchSite: 'www.b-ch.com/titles',
+    hint: 'https://www.b-ch.com/titles/…/001',
+  },
+  {
+    id: 'fod',
+    name: 'FOD',
+    home: 'https://fod.fujitv.co.jp/',
+    color: '#a3195b',
+    hosts: ['fod.fujitv.co.jp'],
+    path: /^\/title\/[A-Za-z0-9]+(\/[A-Za-z0-9]+)?/,
+    trim: true,
+    partlyFree: true,
+    channel: /^fod/i,
+    searchSite: 'fod.fujitv.co.jp/title',
+    hint: 'https://fod.fujitv.co.jp/title/…',
+  },
+  {
+    id: 'niconico',
+    name: 'ニコニコ動画',
+    home: 'https://anime.nicovideo.jp/',
+    color: '#333333',
+    hosts: ['www.nicovideo.jp'],
+    // 公式チャンネルの動画（so で始まる番号）だけ。一般の人が投稿した動画（sm など）は通さない
+    path: /^\/watch\/so\d+/,
+    trim: true,
+    partlyFree: true,
+    channel: /ニコニコ/,
+    searchSite: 'www.nicovideo.jp/watch',
+    hint: 'https://www.nicovideo.jp/watch/so…',
   },
 ]
 
@@ -69,7 +183,13 @@ export function parseWatchUrl(service: WatchService, input: string): string | nu
   if (u.protocol !== 'https:' || u.port || u.username || u.password) return null
   if (!service.hosts.includes(u.hostname) || !service.path.test(u.pathname) || service.deny?.test(u.pathname)) return null
   // 紹介用・追跡用のパラメータは引き継がない
-  return u.origin + (service.trim ? service.path.exec(u.pathname)![0] : u.pathname)
+  const base = u.origin + (service.trim ? service.path.exec(u.pathname)![0] : u.pathname)
+  if (!service.params) return base
+  const kept = service.params.flatMap((k) => {
+    const v = u.searchParams.get(k)
+    return v && /^[A-Za-z0-9_-]{1,64}$/.test(v) ? [`${k}=${v}`] : []
+  })
+  return kept.length ? `${base}?${kept.join('&')}` : null
 }
 
 /** 作品ページを Google で探すページ（検索するのは利用者本人。当サイトは結果を読み取らない） */
