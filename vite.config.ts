@@ -60,6 +60,8 @@ export default defineConfig({
         // 閲覧者のIPを X-Forwarded-For でバックエンドに渡す。
         // これが無いと全員が 127.0.0.1 に見え、匿名票が全員で1票扱いになってしまう
         xfwd: true,
+        // 同時視聴の WebSocket
+        ws: true,
       },
     },
   },

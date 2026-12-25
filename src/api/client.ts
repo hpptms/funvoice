@@ -455,6 +455,25 @@ export interface ReportItem {
   firstReportedAt: string
 }
 
+/** 同時視聴のチャットの通報（発言ごとにまとめたもの） */
+export interface WatchReportItem {
+  id: number
+  roomId: string
+  chatId: number
+  workTitle: string
+  episode: number
+  name: string
+  /** 未登録の人なら null */
+  userId: number | null
+  /** 同じ回線の発言かを見比べる用 */
+  ipHash: string
+  body: string
+  context: { id: number; name: string; body: string; system: boolean }[]
+  count: number
+  reasons: string[]
+  firstReportedAt: string
+}
+
 export class ApiError extends Error {
   status: number
   /** レスポンス本文（409 の existingId などを読むため） */
@@ -506,6 +525,18 @@ export function setAdminToken(token: string) {
   }
 }
 
+/** 同時視聴の部屋（一覧用） */
+export interface WatchRoomSummary {
+  id: string
+  service: 'unext' | 'hulu' | 'prime'
+  title: string
+  episode: number
+  members: number
+  phase: 'waiting' | 'playing' | 'paused' | 'ended'
+  /** 再生位置（秒） */
+  position: number
+}
+
 async function request<T>(path: string, init: RequestInit & { admin?: boolean } = {}): Promise<T> {
   const headers = new Headers(init.headers)
   if (init.body) headers.set('Content-Type', 'application/json')
@@ -525,6 +556,14 @@ async function request<T>(path: string, init: RequestInit & { admin?: boolean } 
 }
 
 export const api = {
+  /** 同時視聴。部屋の中のやりとりは WebSocket（components/watch/useWatchRoom.ts） */
+  watch: {
+    rooms: () => request<{ rooms: WatchRoomSummary[]; maxRooms: number; maxMembers: number }>('/watch/rooms'),
+    create: (input: { service: string; workId: number; episode: number; url: string; skipOp: boolean }) =>
+      request<{ id: string; hostToken: string }>('/watch/rooms', { method: 'POST', body: JSON.stringify(input) }),
+    /** 未登録の人の名前が使えるか（使えなければ理由をエラーで返す） */
+    checkName: (name: string) => request<{ name: string }>('/watch/name', { method: 'POST', body: JSON.stringify({ name }) }),
+  },
   /** noMedia: 動画・画像がどちらも未設定の作品だけ（管理画面用）。minYear: 放送年がこの年以降の作品だけ */
   listWorks(params: { q?: string; tags?: number[]; sort?: WorkSort; page?: number; noMedia?: boolean; minYear?: number; perPage?: number }) {
     const sp = new URLSearchParams()
@@ -663,6 +702,9 @@ export const api = {
       request<{ tags: Tag[] }>(`/admin/works/${workId}/tags/${tagId}`, { method: 'PUT', admin: true }),
     detachTag: (workId: number, tagId: number) =>
       request<{ tags: Tag[] }>(`/admin/works/${workId}/tags/${tagId}`, { method: 'DELETE', admin: true }),
+    watchReports: () => request<{ reports: WatchReportItem[]; rooms: WatchRoomSummary[] }>('/admin/watch/reports', { admin: true }),
+    resolveWatchReport: (id: number) => request<void>(`/admin/watch/reports/${id}/resolve`, { method: 'PUT', admin: true }),
+    closeWatchRoom: (id: string) => request<void>(`/admin/watch/rooms/${encodeURIComponent(id)}`, { method: 'DELETE', admin: true }),
     listReports: () => request<{ reports: ReportItem[] }>('/admin/reports', { admin: true }),
     resolveReports: (postId: number) =>
       request<void>(`/admin/posts/${postId}/reports/resolve`, { method: 'PUT', admin: true }),

@@ -43,6 +43,8 @@ export default function Layout() {
   const retro = useRetro()
   const { pathname } = useLocation()
   const isTop = pathname === '/'
+  // 同時視聴の部屋は、固定の広告がチャットの入力欄に重なるので出さない
+  const showFixedAds = !/^\/anime-party\/?$/.test(pathname)
   // ランキングは「続編希望／キレイに終わった」「時期」でURLが変わるので、どれを開いていてもナビを選択中にする
   const isRanking = pathname.startsWith('/ranking')
   const me = useMe()
@@ -287,8 +289,12 @@ export default function Layout() {
       </Box>
 
       {/* 広告（サポーターには出さない）。スマホ・タブレットは画面の一番下、PCは画面の右下に固定 */}
-      <BottomAd />
-      <FloatingAd />
+      {showFixedAds && (
+        <>
+          <BottomAd />
+          <FloatingAd />
+        </>
+      )}
     </Box>
   )
 }

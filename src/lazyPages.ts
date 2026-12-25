@@ -16,6 +16,7 @@ export const SupporterPage = lazyPage(() => import('./pages/SupporterPage'))
 export const LoungePage = lazyPage(() => import('./pages/LoungePage'))
 export const PersonPage = lazyPage(() => import('./pages/PersonPage'))
 export const PeopleIndexPage = lazyPage(() => import('./pages/PeopleIndexPage'))
+export const WatchPartyPage = lazyPage(() => import('./pages/WatchPartyPage'))
 
 const LAZY_ROUTES: [RegExp, () => Promise<unknown>][] = [
   [/^\/works\/new\/?$/, AddWorkPage.preload],
@@ -33,6 +34,7 @@ const LAZY_ROUTES: [RegExp, () => Promise<unknown>][] = [
   [/^\/(voice-actors|studios)\/[^/]+\/?$/, PersonPage.preload],
   [/^\/(voice-actors|studios)\/?$/, PeopleIndexPage.preload],
   [/^\/lounge\/?$/, LoungePage.preload],
+  [/^\/anime-party\/?$/, WatchPartyPage.preload],
 ]
 
 /** 最初に開かれたページが遅延読み込みのページなら、描画前に読み込んでおく */
