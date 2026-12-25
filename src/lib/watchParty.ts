@@ -1,7 +1,7 @@
 /** 同時視聴（試作）の共通処理。動画は各サービスの公式ページで見てもらい、当サイトは時計とチャットだけを受け持つ */
 
 export type ServiceId =
-  | 'danime' | 'netflix' | 'unext' | 'prime' | 'abema' | 'dmmtv' | 'disney' | 'bandai' | 'fod'
+  | 'danime' | 'netflix' | 'unext' | 'prime' | 'abema' | 'dmmtv' | 'hulu' | 'disney' | 'bandai' | 'fod'
 
 export interface WatchService {
   id: ServiceId
@@ -12,6 +12,8 @@ export interface WatchService {
   hosts: string[]
   /** 作品・再生ページのパス */
   path: RegExp
+  /** path に合っても断るもの（規約・登録ページなど） */
+  deny?: RegExp
   /** path に合った部分だけを使う（後ろに付く /ref=… を落とす） */
   trim?: boolean
   /** 作品や話の番号が入る ? 以降の項目。これだけを残し、1つも無ければ断る（指定が無いサービスは ? 以降をすべて落とす） */
@@ -26,7 +28,7 @@ export interface WatchService {
 }
 
 // 確認の内容は backend/internal/watch/rules.go の services と合わせる
-// サービス自体にチャットしながら一緒に見る機能があるもの（ニコニコ動画・Hulu）は載せない
+// サービス自体にチャットしながら一緒に見る機能があるもの（ニコニコ動画など）は載せない（Hulu は例外）
 export const WATCH_SERVICES: WatchService[] = [
   {
     id: 'danime',
@@ -103,6 +105,19 @@ export const WATCH_SERVICES: WatchService[] = [
     hint: 'https://tv.dmm.com/vod/playback/?season=…&content=…',
   },
   {
+    id: 'hulu',
+    name: 'Hulu',
+    home: 'https://www.hulu.jp/',
+    color: '#0b8a52',
+    hosts: ['www.hulu.jp', 'hulu.jp'],
+    // 作品ページは /witch-watch のようにサイト直下。再生ページの形式は確認できていないので、作品と関係ないページだけを断る
+    path: /^\/./,
+    deny: /^\/(static|static_next|_next|api|accounts?|profiles?|settings|signup|login|logout|about|devices|search|browse|display|features|playspeed|watchparty[^/]*)(\/|$)/i,
+    hint: 'https://www.hulu.jp/…',
+    channel: /hulu/i,
+    searchSite: 'www.hulu.jp',
+  },
+  {
     id: 'disney',
     name: 'Disney+',
     home: 'https://www.disneyplus.com/ja-jp',
@@ -153,7 +168,7 @@ export function parseWatchUrl(service: WatchService, input: string): string | nu
     return null
   }
   if (u.protocol !== 'https:' || u.port || u.username || u.password) return null
-  if (!service.hosts.includes(u.hostname) || !service.path.test(u.pathname)) return null
+  if (!service.hosts.includes(u.hostname) || !service.path.test(u.pathname) || service.deny?.test(u.pathname)) return null
   // 紹介用・追跡用のパラメータは引き継がない
   const base = u.origin + (service.trim ? service.path.exec(u.pathname)![0] : u.pathname)
   if (!service.params) return base

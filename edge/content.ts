@@ -365,7 +365,7 @@ export const STATIC_PAGES: Record<StaticSlug, StaticPageContent> = {
           },
           {
             q: 'どの動画配信サービスに対応していますか？',
-            a: 'dアニメストア・Netflix・U-NEXT・Prime Video・ABEMA・DMM TV・Disney+・バンダイチャンネル・FOD の9サービスです。1つの部屋で使うサービスは1つです。ABEMA・バンダイチャンネル・FODでは、公式に無料で公開されている話なら、契約していなくても見られます。チャットしながら一緒に見る機能を公式に備えているサービス（Hulu・ニコニコ動画など）は対象外です。',
+            a: 'dアニメストア・Netflix・U-NEXT・Prime Video・ABEMA・DMM TV・Hulu・Disney+・バンダイチャンネル・FOD の10サービスです。1つの部屋で使うサービスは1つです。ABEMA・バンダイチャンネル・FODでは、公式に無料で公開されている話なら、契約していなくても見られます。',
           },
           {
             q: 'スマホで使えますか？',

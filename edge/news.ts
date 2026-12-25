@@ -11,8 +11,8 @@ export interface NewsItem {
 export const NEWS: NewsItem[] = [
   {
     date: '2026-12-26',
-    title: 'アニメ同時視聴βで使える動画配信サービスを9つに増やしました',
-    body: 'U-NEXT・Prime Videoに加えて、dアニメストア・Netflix・ABEMA・DMM TV・Disney+・バンダイチャンネル・FODでも部屋を作れるようになりました。Huluは、公式に「ウォッチパーティ」機能があるため、対象から外しました。視聴には各サービスの契約が必要です（公式に無料で公開されている話は、契約していなくても見られます）。',
+    title: 'アニメ同時視聴βで使える動画配信サービスを10に増やしました',
+    body: 'これまでのU-NEXT・Hulu・Prime Videoに加えて、dアニメストア・Netflix・ABEMA・DMM TV・Disney+・バンダイチャンネル・FODでも部屋を作れるようになりました。視聴には各サービスの契約が必要です（公式に無料で公開されている話は、契約していなくても見られます）。',
   },
   {
     date: '2026-12-25',
