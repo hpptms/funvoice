@@ -7,8 +7,6 @@ export interface WatchService {
   name: string
   /** 契約の確認などで使う公式トップ（計測なしのリンク） */
   home: string
-  /** adCreatives.ts の name。配信サービスの一覧（ServiceList）に広告を載せるものだけに付ける */
-  adName?: string
   color: string
   hosts: string[]
   /** 作品・再生ページのパス */
@@ -27,7 +25,6 @@ export const WATCH_SERVICES: WatchService[] = [
     id: 'unext',
     name: 'U-NEXT',
     home: 'https://video.unext.jp/',
-    adName: 'u-next',
     color: '#1b6fd0',
     hosts: ['video.unext.jp'],
     path: /^\/(play|title|episode)\/./,
@@ -38,7 +35,6 @@ export const WATCH_SERVICES: WatchService[] = [
     id: 'hulu',
     name: 'Hulu',
     home: 'https://www.hulu.jp/',
-    // 広告主の掲載条件を確認できていないので、一覧には載せない（adName なし）
     color: '#0b8a52',
     hosts: ['www.hulu.jp', 'hulu.jp'],
     // 作品ページは /witch-watch のようにサイト直下。再生ページの形式は確認できていないので、作品と関係ないページだけを断る
@@ -51,7 +47,6 @@ export const WATCH_SERVICES: WatchService[] = [
     id: 'prime',
     name: 'Prime Video',
     home: 'https://www.amazon.co.jp/gp/video/storefront',
-    adName: 'amazon-prime-video',
     color: '#3b5bdb',
     hosts: ['www.amazon.co.jp'],
     path: /^\/gp\/video\/detail\/[A-Za-z0-9.-]+/,

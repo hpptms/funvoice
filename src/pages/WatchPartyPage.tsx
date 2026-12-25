@@ -8,7 +8,6 @@ import CreateRoom from '../components/watch/CreateRoom'
 import NameDialog from '../components/watch/NameDialog'
 import { clearMuted } from '../components/watch/useWatchRoom'
 import { RoomThumb } from '../components/watch/RoomMedia'
-import ServiceList from '../components/watch/ServiceList'
 import WatchRoom from '../components/watch/WatchRoom'
 import { useMe } from '../lib/auth'
 import { usePageMeta } from '../lib/pageMeta'
@@ -26,13 +25,12 @@ export default function WatchPartyPage() {
   return isPc ? <WatchParty /> : <NotFoundPage />
 }
 
-/** ?room=<ID> で部屋、?view=create で作成画面、?view=services で配信サービスの一覧、どれも無ければ部屋一覧 */
+/** ?room=<ID> で部屋、?view=create で作成画面、どちらも無ければ部屋一覧 */
 function WatchParty() {
   usePageMeta({ title: 'anime-party（アニメの同時視聴）', noindex: true })
   const [params, setParams] = useSearchParams()
   const roomId = params.get('room')
   const creating = !roomId && params.get('view') === 'create'
-  const listing = !roomId && params.get('view') === 'services'
   const me = useMe()
   const queryClient = useQueryClient()
   /** 未登録の人の名前。null はまだ決まっていない（「匿名さん」を選んだ人は、部屋を出ると null に戻る） */
@@ -43,7 +41,7 @@ function WatchParty() {
   useEffect(() => {
     // 新しいChromeの scrollTo は Promise を返すので、effect の戻り値（後片付け）にしない
     window.scrollTo(0, 0)
-  }, [roomId, creating, listing])
+  }, [roomId, creating])
 
   // 部屋を出たら（ブラウザの「戻る」も含む）、非表示にした人を元に戻す
   useEffect(() => {
@@ -75,8 +73,6 @@ function WatchParty() {
         <WatchRoom key={roomId} roomId={roomId} name={name} guest={!me} onRename={() => setRenaming(true)} onLeave={toLobby} onNameRefused={onNameRefused} />
       ) : creating && name !== null ? (
         <CreateRoom onCreated={(id) => setParams({ room: id }, { replace: true })} onBack={toLobby} />
-      ) : listing ? (
-        <ServiceList onBack={toLobby} />
       ) : (
         <Lobby onCreate={() => setParams({ view: 'create' })} onEnter={(id) => setParams({ room: id })} />
       )}

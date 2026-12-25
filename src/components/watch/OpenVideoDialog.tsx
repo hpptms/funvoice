@@ -1,11 +1,10 @@
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Link, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
 import type { WatchService } from '../../lib/watchParty'
 
 /**
  * 動画を開く前の契約の確認。当サイトから契約の有無は分からないので、本人に選んでもらう。
- * 未契約の人にはここで広告を出さず、配信サービスの一覧（ServiceList）へのリンクだけを置く
+ * 未契約の人には広告を出さず、公式サイトへのリンクだけを置く
  */
 export default function OpenVideoDialog({
   service,
@@ -38,15 +37,9 @@ export default function OpenVideoDialog({
         ) : (
           <Stack spacing={2}>
             <Alert severity="info">契約していなくても、部屋のチャットには参加できます。</Alert>
-            {/* 一覧に載せていないサービスの部屋では、公式サイト（計測なし）を案内する */}
-            {!service.adName && (
-              <Link href={service.home} target="_blank" rel="noopener noreferrer">
-                {service.name} の公式サイト
-              </Link>
-            )}
-            {/* 部屋から出てしまわないよう、別のタブで開く */}
-            <Link component={RouterLink} to="/anime-party?view=services" target="_blank">
-              動画配信サービスの一覧を見る（広告を含みます）
+            {/* 広告ではない普通のリンク。アフィリエイト広告は、広告主の掲載条件を確認できるまで出さない */}
+            <Link href={service.home} target="_blank" rel="noopener noreferrer">
+              {service.name} の公式サイト
             </Link>
           </Stack>
         )}
