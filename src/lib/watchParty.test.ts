@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BUBBLE_COLORS, cleanGuestName, foldTitle, formatPosition, getService, guestNameError, hasUrl, parsePosition, parseWatchUrl } from './watchParty'
+import { BUBBLE_COLORS, cleanGuestName, formatPosition, getService, guestNameError, hasUrl, parsePosition, parseWatchUrl } from './watchParty'
 
 describe('parseWatchUrl', () => {
   it('公式の再生ページだけ通し、パラメータは落とす', () => {
@@ -30,7 +30,6 @@ it('Prime Video の後ろに付く文字を落とす', () => {
   expect(parseWatchUrl(prime, 'https://www.amazon.co.jp/gp/video/detail/B0CJRFZ6JD/ref=atv?x=1')).toBe('https://www.amazon.co.jp/gp/video/detail/B0CJRFZ6JD')
   expect(parseWatchUrl(prime, 'https://www.amazon.co.jp/gp/video/storefront')).toBeNull()
 })
-it('作品名の表記の違いを吸収する', () => expect(foldTitle('ＳＰＹ×ＦＡＭＩＬＹ 2')).toBe(foldTitle('spy family２')))
 
 describe('hasUrl', () => {
   it.each(['https://a.example/x', 'www.example', 'ｅｖｉｌ．ｃｏｍ 見て', 'foo.to/abc'])('URL: %s', (t) => expect(hasUrl(t)).toBe(true))

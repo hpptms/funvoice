@@ -5,7 +5,7 @@ import { Link as RouterLink } from 'react-router-dom'
 import { api, type Work } from '../../api/client'
 import { NO_MEDIA_THUMB } from '../../lib/media'
 import { useRetro } from '../../lib/styleMode'
-import { AUTO_CLOSE_NOTE, WATCH_SERVICES, foldTitle, getService, googleSearchUrl, parseWatchUrl, type ServiceId } from '../../lib/watchParty'
+import { AUTO_CLOSE_NOTE, WATCH_SERVICES, getService, googleSearchUrl, parseWatchUrl, type ServiceId } from '../../lib/watchParty'
 import { Window } from '../Retro'
 import { saveHostToken } from './useWatchRoom'
 
@@ -16,14 +16,12 @@ const CHANNEL: Record<ServiceId, RegExp> = { unext: /u-?next/i, hulu: /hulu/i, p
 
 /**
  * 部屋を作る画面。サービス → リンク → アニメ → 話数 の順に選ぶ。
- * リンクから作品名を読み取れるサービス（Prime Video）では、アニメを自動で選ぶ。
- * 読み取れないときは、本人にリンクを開いて確かめてもらう（サーバーでも同じ確認をする: watchlink.go）
+ * リンク先の作品名は自動では調べず（各サービスの規約・robots.txt のため）、本人にリンクを開いて確かめてもらう
  */
 export default function CreateRoom({ onCreated, onBack }: { onCreated: (roomId: string) => void; onBack: () => void }) {
   const retro = useRetro()
   const [serviceId, setServiceId] = useState<ServiceId | null>(null)
-  /** 自分で選んだアニメ */
-  const [picked, setPicked] = useState<Work | null>(null)
+  const [work, setWork] = useState<Work | null>(null)
   const [text, setText] = useState('')
   const [q, setQ] = useState('')
   const [episode, setEpisode] = useState('1')
@@ -46,34 +44,14 @@ export default function CreateRoom({ onCreated, onBack }: { onCreated: (roomId: 
 
   const service = serviceId && getService(serviceId)
   const url = service ? parseWatchUrl(service, link) : null
-  const found = useQuery({
-    queryKey: ['watch-link', serviceId, url],
-    queryFn: () => api.watch.link({ service: serviceId!, url: url! }),
-    // 入力の途中では問い合わせない（作品のIDは10文字以上）
-    enabled: !!service?.readable && !!url && /\/[A-Za-z0-9.-]{10,}$/.test(url),
-    staleTime: 10 * 60_000,
-    retry: false,
-  })
-  const page = service?.readable && url ? found.data : undefined
-  // リンクから読み取れた作品名を、アニメを探す欄に入れる（読み取れたリンクが変わったときに1回だけ）
-  const [filledFor, setFilledFor] = useState('')
-  if (page?.status === 'ok' && url && filledFor !== url) {
-    setFilledFor(url)
-    setPicked(null)
-    setText(page.query)
-    setQ(page.query)
-  }
   // 登録したばかりで承認前の作品では、部屋を作れない
   const list = (works.data?.works ?? []).filter((w) => w.approved).slice(0, 8)
-  const auto = page?.status === 'ok' && !works.isPlaceholderData ? list.find((w) => foldTitle(w.title) === foldTitle(page.title)) : undefined
-  const work = picked ?? auto ?? null
   const detail = useQuery({ queryKey: ['watch-work', work?.id], queryFn: () => api.getWork(work!.id), enabled: !!work, staleTime: 10 * 60_000 })
   const recorded = !!serviceId && !!work && !!detail.data?.channels?.some((c) => CHANNEL[serviceId].test(c))
-  const verified = page?.status === 'ok'
   const pair = `${url} ${work?.id}`
   const confirmed = checked === pair
   const ep = /^\d{1,4}$/.test(episode) ? Number(episode) : 0
-  const canCreate = !!service && !!work && !!url && ep > 0 && page?.status !== 'missing' && !found.isFetching && (verified || confirmed)
+  const canCreate = !!service && !!work && !!url && ep > 0 && confirmed
   const create = useMutation({
     mutationFn: api.watch.create,
     onSuccess: ({ id, hostToken }) => {
@@ -128,19 +106,13 @@ export default function CreateRoom({ onCreated, onBack }: { onCreated: (roomId: 
             value={link}
             onChange={(e) => setLink(e.target.value)}
             placeholder={service?.hint}
-            error={!!link && (!url || page?.status === 'missing')}
+            error={!!link && !url}
             helperText={
               link && !url
                 ? `${service?.name} の作品・再生ページのリンクだけ使えます（例：${service?.hint}）`
-                : found.isFetching
-                  ? 'リンク先の作品名を調べています…'
-                  : page?.status === 'missing'
-                    ? 'リンク先のページが見つかりません。リンクを確認してください'
-                    : page?.status === 'ok'
-                      ? `✓ リンク先の作品：${page.title}`
-                      : url
-                        ? '✓ 公式サイトのリンクです'
-                        : '見る話のページを開いて、アドレスバーのURLを貼り付けてください'
+                : url
+                  ? '✓ 公式サイトのリンクです'
+                  : '見る話のページを開いて、アドレスバーのURLを貼り付けてください'
             }
           />
           {service && !url && (
@@ -172,7 +144,6 @@ export default function CreateRoom({ onCreated, onBack }: { onCreated: (roomId: 
           <Box sx={{ mb: 1.5, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
             <Typography sx={{ fontWeight: 700 }}>
               選択中：{work.title}
-              {!picked && '（リンクから自動で選びました）'}
             </Typography>
             {recorded && <Chip size="small" color="success" variant="outlined" label={`${service?.name} で配信の記録あり`} />}
           </Box>
@@ -187,7 +158,7 @@ export default function CreateRoom({ onCreated, onBack }: { onCreated: (roomId: 
             <ButtonBase
               key={w.id}
               aria-pressed={work?.id === w.id}
-              onClick={() => setPicked(w)}
+              onClick={() => setWork(w)}
               sx={{ ...optionSx(work?.id === w.id), display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', textAlign: 'left' }}
             >
               <Box component="img" src={thumbOf(w)} alt="" loading="lazy" sx={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block' }} />
@@ -208,11 +179,11 @@ export default function CreateRoom({ onCreated, onBack }: { onCreated: (roomId: 
             slotProps={{ htmlInput: { inputMode: 'numeric' } }}
             sx={{ width: 120 }}
           />
-          {url && work && !verified && !found.isFetching && page?.status !== 'missing' && (
+          {url && work && (
             <Box>
               <Typography sx={{ fontWeight: 700, fontSize: 14 }}>リンクの確認</Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                リンク先の作品名を自動で確かめられないため、開いて見比べてください。
+                リンクを開いて、選んだアニメのページか見比べてください。
               </Typography>
               <Button
                 variant="outlined"
