@@ -23,6 +23,7 @@ import { PIXEL_FONT } from '../../theme'
 import SupporterBadge from '../account/SupporterBadge'
 import { Window } from '../Retro'
 import OpenVideoDialog from './OpenVideoDialog'
+import { RoomMedia } from './RoomMedia'
 import { IdleDialog, MuteDialog, NextEpisodeDialog, ReportChatDialog } from './RoomDialogs'
 import { loadMuted, positionAt, saveMuted, settle, useWatchRoom, type RoomBye, type RoomMember } from './useWatchRoom'
 import WatchChat, { type ChatMessage } from './WatchChat'
@@ -396,6 +397,7 @@ export default function WatchRoom({
         </Box>
 
         <Stack spacing={2} sx={{ gridColumn: { md: 1 } }}>
+          <RoomMedia workId={room.workId} title={room.title} watching={playing || !!countdown} />
           <Members
             members={members}
             you={you.id}

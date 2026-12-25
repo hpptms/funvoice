@@ -7,6 +7,7 @@ import { Prompt } from '../components/Retro'
 import CreateRoom from '../components/watch/CreateRoom'
 import NameDialog from '../components/watch/NameDialog'
 import { clearMuted } from '../components/watch/useWatchRoom'
+import { RoomThumb } from '../components/watch/RoomMedia'
 import ServiceList from '../components/watch/ServiceList'
 import WatchRoom from '../components/watch/WatchRoom'
 import { useMe } from '../lib/auth'
@@ -144,9 +145,12 @@ function Lobby({ onCreate, onEnter }: { onCreate: () => void; onEnter: (id: stri
                   <Chip size="small" label={service.name} sx={{ bgcolor: service.color, color: '#fff', fontWeight: 700 }} />
                   <Chip size="small" label={phaseLabel(r)} />
                 </Stack>
-                <Typography component="h3" sx={{ fontWeight: 700, fontSize: 17, flex: 1, overflowWrap: 'anywhere' }}>
-                  {r.title} 第{r.episode}話
-                </Typography>
+                <Box sx={{ display: 'flex', gap: 1.5, flex: 1 }}>
+                  <RoomThumb workId={r.workId} />
+                  <Typography component="h3" sx={{ fontWeight: 700, fontSize: 17, minWidth: 0, overflowWrap: 'anywhere' }}>
+                    {r.title} 第{r.episode}話
+                  </Typography>
+                </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <Typography variant="body2">
                     {r.members} / {maxMembers}人

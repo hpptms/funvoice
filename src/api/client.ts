@@ -529,6 +529,7 @@ export function setAdminToken(token: string) {
 export interface WatchRoomSummary {
   id: string
   service: 'unext' | 'hulu' | 'prime'
+  workId: number
   title: string
   episode: number
   members: number
