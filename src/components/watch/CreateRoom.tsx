@@ -1,4 +1,4 @@
-import { Alert, Box, Button, ButtonBase, Checkbox, Chip, CircularProgress, FormControlLabel, Link, Radio, RadioGroup, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, ButtonBase, Chip, CircularProgress, FormControlLabel, Link, Radio, RadioGroup, Stack, TextField, Typography } from '@mui/material'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
@@ -16,7 +16,7 @@ const CHANNEL: Record<ServiceId, RegExp> = { unext: /u-?next/i, hulu: /hulu/i, p
 
 /**
  * 部屋を作る画面。サービス → リンク → アニメ → 話数 の順に選ぶ。
- * リンク先の作品名は自動では調べず（各サービスの規約・robots.txt のため）、本人にリンクを開いて確かめてもらう
+ * リンク先の作品名は自動では調べず（各サービスの規約・robots.txt のため）、本人がリンクを開いて確かめられるボタンを置く（任意）
  */
 export default function CreateRoom({ onCreated, onBack }: { onCreated: (roomId: string) => void; onBack: () => void }) {
   const retro = useRetro()
@@ -26,10 +26,6 @@ export default function CreateRoom({ onCreated, onBack }: { onCreated: (roomId: 
   const [q, setQ] = useState('')
   const [episode, setEpisode] = useState('1')
   const [link, setLink] = useState('')
-  /** 「リンクを開いて確認」で開いたリンク */
-  const [opened, setOpened] = useState('')
-  /** 確認のチェックを入れた、リンクとアニメの組 */
-  const [checked, setChecked] = useState('')
   const [op, setOp] = useState<'play' | 'skip'>('play')
 
   useEffect(() => {
@@ -48,10 +44,8 @@ export default function CreateRoom({ onCreated, onBack }: { onCreated: (roomId: 
   const list = (works.data?.works ?? []).filter((w) => w.approved).slice(0, 8)
   const detail = useQuery({ queryKey: ['watch-work', work?.id], queryFn: () => api.getWork(work!.id), enabled: !!work, staleTime: 10 * 60_000 })
   const recorded = !!serviceId && !!work && !!detail.data?.channels?.some((c) => CHANNEL[serviceId].test(c))
-  const pair = `${url} ${work?.id}`
-  const confirmed = checked === pair
   const ep = /^\d{1,4}$/.test(episode) ? Number(episode) : 0
-  const canCreate = !!service && !!work && !!url && ep > 0 && confirmed
+  const canCreate = !!service && !!work && !!url && ep > 0
   const create = useMutation({
     mutationFn: api.watch.create,
     onSuccess: ({ id, hostToken }) => {
@@ -179,26 +173,14 @@ export default function CreateRoom({ onCreated, onBack }: { onCreated: (roomId: 
             slotProps={{ htmlInput: { inputMode: 'numeric' } }}
             sx={{ width: 120 }}
           />
-          {url && work && (
-            <Box>
-              <Typography sx={{ fontWeight: 700, fontSize: 14 }}>リンクの確認</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                リンクを開いて、選んだアニメのページか見比べてください。
-              </Typography>
-              <Button
-                variant="outlined"
-                onClick={() => {
-                  window.open(url, '_blank', 'noopener,noreferrer')
-                  setOpened(url)
-                }}
-              >
+          {url && (
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
+              <Button variant="outlined" onClick={() => window.open(url, '_blank', 'noopener,noreferrer')}>
                 リンクを開いて確認
               </Button>
-              <FormControlLabel
-                sx={{ display: 'flex', mt: 0.5 }}
-                control={<Checkbox checked={confirmed} disabled={opened !== url} onChange={(e) => setChecked(e.target.checked ? pair : '')} />}
-                label={`「${work.title}」のページで合っています`}
-              />
+              <Typography component="span" sx={{ fontSize: 14 }}>
+                （推奨）
+              </Typography>
             </Box>
           )}
           <Box>
@@ -234,7 +216,7 @@ export default function CreateRoom({ onCreated, onBack }: { onCreated: (roomId: 
         sx={{ alignSelf: 'center', px: 6 }}
         onClick={() =>
           canCreate &&
-          create.mutate({ service: service.id, workId: work.id, episode: ep, url, skipOp: op === 'skip', confirmed })
+          create.mutate({ service: service.id, workId: work.id, episode: ep, url, skipOp: op === 'skip' })
         }
       >
         この内容で部屋を作る

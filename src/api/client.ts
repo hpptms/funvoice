@@ -559,7 +559,7 @@ export const api = {
   /** 同時視聴。部屋の中のやりとりは WebSocket（components/watch/useWatchRoom.ts） */
   watch: {
     rooms: () => request<{ rooms: WatchRoomSummary[]; maxRooms: number; maxMembers: number }>('/watch/rooms'),
-    create: (input: { service: string; workId: number; episode: number; url: string; skipOp: boolean; confirmed: boolean }) =>
+    create: (input: { service: string; workId: number; episode: number; url: string; skipOp: boolean }) =>
       request<{ id: string; hostToken: string }>('/watch/rooms', { method: 'POST', body: JSON.stringify(input) }),
     /** 未登録の人の名前が使えるか（使えなければ理由をエラーで返す） */
     checkName: (name: string) => request<{ name: string }>('/watch/name', { method: 'POST', body: JSON.stringify({ name }) }),
