@@ -33,7 +33,7 @@ function useCreative() {
  * 広告のバナー。広告ブロッカーで画像の読み込みを止められた・リンクや画像を非表示にされたと分かったら onBlocked を呼ぶ。
  * （読み込み中なだけのときは呼ばない。通信が遅い人に本物の広告の代わりの案内を出してしまわないように）
  */
-function Banner({ ad, onBlocked }: { ad: AdBanner; onBlocked: () => void }) {
+export function Banner({ ad, onBlocked }: { ad: AdBanner; onBlocked: () => void }) {
   const linkRef = useRef<HTMLAnchorElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
   useEffect(() => {

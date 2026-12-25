@@ -123,6 +123,7 @@ export default function AdminPage() {
       <SequelManager />
       <ContactManager />
       <ReportManager />
+      <WatchPartyManager />
       <TagManager />
     </Stack>
   )
@@ -508,6 +509,67 @@ function ReportManager() {
                   問題なし（対応済みにする）
                 </Button>
               </Stack>
+            </Box>
+          ))}
+        </Stack>
+      </CardContent>
+    </Card>
+  )
+}
+
+/** 同時視聴（anime-party）: 開いている部屋と、チャットの通報 */
+function WatchPartyManager() {
+  const qc = useQueryClient()
+  const { data, isLoading, isError, error } = useQuery({ queryKey: ['admin-watch'], queryFn: api.admin.watchReports })
+  const refresh = () => qc.invalidateQueries({ queryKey: ['admin-watch'] })
+  const resolve = useMutation({ mutationFn: api.admin.resolveWatchReport, onSuccess: refresh })
+  const close = useMutation({ mutationFn: api.admin.closeWatchRoom, onSettled: refresh })
+  const openRooms = new Set(data?.rooms.map((r) => r.id))
+
+  return (
+    <Card variant="outlined">
+      <CardContent>
+        <Typography variant="h6" sx={{ mb: 2 }}>
+          anime-party{data && `（部屋${data.rooms.length}・通報${data.reports.length}件）`}
+        </Typography>
+        {isLoading && <Typography color="text.secondary">読み込み中…</Typography>}
+        {isError && <Alert severity="error">{(error as Error).message}</Alert>}
+        {close.isError && <Alert severity="error">{(close.error as Error).message}</Alert>}
+        <Stack spacing={1} sx={{ mb: 2 }}>
+          {data?.rooms.map((r) => (
+            <Stack key={r.id} direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+              <Typography sx={{ flex: 1, overflowWrap: 'anywhere' }}>
+                {r.title} 第{r.episode}話（{r.members}人）
+              </Typography>
+              <Button color="error" disabled={close.isPending} onClick={() => confirm(`「${r.title}」の部屋を終了させますか？`) && close.mutate(r.id)}>
+                部屋を終了させる
+              </Button>
+            </Stack>
+          ))}
+        </Stack>
+        {data?.reports.length === 0 && <Typography color="text.secondary">未対応の通報はありません</Typography>}
+        <Stack spacing={2}>
+          {data?.reports.map((r) => (
+            <Box key={r.id} sx={{ border: 1, borderColor: 'divider', p: 1.5 }}>
+              <Typography variant="body2" color="text.secondary">
+                {r.workTitle} 第{r.episode}話（部屋は{openRooms.has(r.roomId) ? '開いています' : '終了済み'}）・{r.name}（
+                {r.userId ? `ユーザーID ${r.userId}` : '未登録'}・回線 {r.ipHash}）・通報{r.count}件・{formatDateTime(r.firstReportedAt, false)}〜
+              </Typography>
+              <Box sx={{ my: 1, fontSize: 14, maxHeight: 260, overflowY: 'auto' }}>
+                {r.context.map((c) => (
+                  <Box key={c.id} sx={{ overflowWrap: 'anywhere', px: 0.5, ...(c.id === r.chatId ? { bgcolor: 'action.selected', fontWeight: 700 } : { color: 'text.secondary' }) }}>
+                    {c.system ? `― ${c.body} ―` : `${c.name}：${c.body}`}
+                  </Box>
+                ))}
+              </Box>
+              <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap', mb: 1 }}>
+                {r.reasons.map((reason, i) => (
+                  <Chip key={i} size="small" label={reason} />
+                ))}
+              </Stack>
+              <Button disabled={resolve.isPending} onClick={() => resolve.mutate(r.id)}>
+                対応済みにする
+              </Button>
             </Box>
           ))}
         </Stack>

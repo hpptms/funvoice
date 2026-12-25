@@ -11,7 +11,16 @@ import { youtubeCardThumbnail } from '../../lib/youtube'
  * YouTube はサムネイルに再生マークを重ねる（カードを押すと作品ページへ移動し、そこで再生できる）。
  * 添付が無い作品・画像が読み込めない作品では「参考画像がありません」の画像を表示する。
  */
-export default function WorkCardMedia({ work, priority = false }: { work: Work; priority?: boolean }) {
+export default function WorkCardMedia({
+  work,
+  priority = false,
+  pvMark = true,
+}: {
+  work: Work
+  priority?: boolean
+  /** PVがある作品に「PV」の印を重ねるか */
+  pvMark?: boolean
+}) {
   const retro = useRetro()
   // 画像が読み込めない場合は、代わりの画像にする
   const [failed, setFailed] = useState(false)
@@ -53,7 +62,7 @@ export default function WorkCardMedia({ work, priority = false }: { work: Work; 
           '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
         }}
       />
-      {work.youtubeId && !work.image && !failed && (
+      {pvMark && work.youtubeId && !work.image && !failed && (
         <Box
           aria-label="PV動画あり"
           sx={{

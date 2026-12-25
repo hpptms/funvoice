@@ -83,7 +83,7 @@ function RightsNotice() {
 }
 
 /** 紹介画像の引用元（元の画像URL）。サイト名が分かるよう、ホスト名を先に示してURL全体をリンクにする */
-function ImageSource({ url }: { url: string }) {
+export function ImageSource({ url }: { url: string }) {
   let host = ''
   try {
     const u = new URL(url)
