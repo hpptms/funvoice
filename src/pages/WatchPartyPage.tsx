@@ -18,7 +18,7 @@ import NotFoundPage from './NotFoundPage'
 const ROOMS_KEY = ['watch-rooms']
 
 /**
- * /anime-party アニメの同時視聴「anime-party」。まだどこからもリンクしない（sitemap・お知らせにも載せず、noindex）。
+ * /anime-party アニメの同時視聴「anime-party」。入り口はトップの PartyButton（β版のため sitemap には載せず、noindex）。
  * PC専用。画面の幅では判定しない（PCでは動画の横に細いウィンドウで並べて使うため）
  */
 export default function WatchPartyPage() {
@@ -68,7 +68,7 @@ function WatchParty() {
 
   return (
     <Stack spacing={2}>
-      <Alert severity="warning">準備中の機能です。まだ公開していません。</Alert>
+      <Alert severity="warning">β版です。動作が不安定なことや、予告なく内容が変わることがあります。</Alert>
       {(roomId || creating) && me === undefined ? (
         <CircularProgress sx={{ alignSelf: 'center' }} />
       ) : roomId && name !== null ? (

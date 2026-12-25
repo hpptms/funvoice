@@ -1,4 +1,4 @@
-// /anime-party  同時視聴「anime-party」（まだどこからもリンクしない。検索エンジンにも載せない）
+// /anime-party  同時視聴「anime-party」（β版のため、検索エンジンには載せない）
 import { renderPage, siteOrigin, type Env, headOf } from '../edge/lib'
 
 export const onRequestGet: PagesFunction<Env> = ({ request, env }) =>

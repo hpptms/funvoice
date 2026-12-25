@@ -61,7 +61,7 @@ export default function App() {
         <Route path="studios/:name" element={<PersonPage key="studio" kind="studio" />} />
         <Route path="finales" element={<FinalesPage />} />
         <Route path="sequels" element={<SequelsPage />} />
-        {/* 同時視聴（PCのみ）。まだどこからもリンクしない */}
+        {/* 同時視聴（PCのみ） */}
         <Route path="anime-party" element={<WatchPartyPage />} />
         {/* /admin はおとり。本物の管理画面は公開サイトに含めず、バックエンドから配信する（src/admin） */}
         <Route path="admin" element={<DecoyAdminPage />} />
