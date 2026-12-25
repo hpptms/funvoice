@@ -7,8 +7,8 @@ export interface WatchService {
   name: string
   /** 契約の確認などで使う公式トップ（計測なしのリンク） */
   home: string
-  /** adCreatives.ts の name */
-  adName: string
+  /** adCreatives.ts の name。配信サービスの一覧（ServiceList）に広告を載せるものだけに付ける */
+  adName?: string
   color: string
   hosts: string[]
   /** 作品・再生ページのパス */
@@ -16,8 +16,6 @@ export interface WatchService {
   /** path に合っても断るもの（規約・登録ページなど） */
   deny?: RegExp
   hint: string
-  /** 部屋を作るときの選択肢に出さない（サーバー側は rules.go の suspended） */
-  suspended?: boolean
 }
 
 export const WATCH_SERVICES: WatchService[] = [
@@ -35,15 +33,13 @@ export const WATCH_SERVICES: WatchService[] = [
     id: 'hulu',
     name: 'Hulu',
     home: 'https://www.hulu.jp/',
-    adName: 'hulu',
+    // 広告主の掲載条件を確認できていないので、一覧には載せない（adName なし）
     color: '#0b8a52',
     hosts: ['www.hulu.jp', 'hulu.jp'],
     // 作品ページは /witch-watch のようにサイト直下。再生ページの形式は確認できていないので、作品と関係ないページだけを断る
     path: /^\/./,
     deny: /^\/(static|static_next|_next|api|accounts?|profiles?|settings|signup|login|logout|about|devices|search|browse|display|features|playspeed|watchparty[^/]*)(\/|$)/i,
     hint: 'https://www.hulu.jp/…',
-    // 実際の再生ページのURLを確認できるまで止めておく。確認できたら path を絞り、この行とサーバー側の suspended を外す
-    suspended: true,
   },
   {
     id: 'prime',

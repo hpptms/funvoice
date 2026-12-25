@@ -22,7 +22,7 @@ export default function ServiceList({ onBack }: { onBack: () => void }) {
       </Box>
       {showAds && <Typography>このページには広告（PR）が含まれています。</Typography>}
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(auto-fit, minmax(300px, 1fr))' } }}>
-        {WATCH_SERVICES.map((s) => (
+        {WATCH_SERVICES.filter((s) => s.adName).map((s) => (
           <ServiceCard key={s.id} service={s} showAds={showAds} />
         ))}
       </Box>
@@ -53,9 +53,6 @@ function ServiceCard({ service, showAds }: { service: WatchService; showAds: boo
       <Link href={service.home} target="_blank" rel="noopener noreferrer">
         {service.name} の公式サイト
       </Link>
-      <Typography variant="body2" color="text.secondary">
-        {service.suspended ? 'anime-partyの部屋では、今は選べません' : 'anime-partyの部屋で使えます'}
-      </Typography>
     </Card>
   )
 }

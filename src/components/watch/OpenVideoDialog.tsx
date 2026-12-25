@@ -38,6 +38,12 @@ export default function OpenVideoDialog({
         ) : (
           <Stack spacing={2}>
             <Alert severity="info">契約していなくても、部屋のチャットには参加できます。</Alert>
+            {/* 一覧に載せていないサービスの部屋では、公式サイト（計測なし）を案内する */}
+            {!service.adName && (
+              <Link href={service.home} target="_blank" rel="noopener noreferrer">
+                {service.name} の公式サイト
+              </Link>
+            )}
             {/* 部屋から出てしまわないよう、別のタブで開く */}
             <Link component={RouterLink} to="/anime-party?view=services" target="_blank">
               動画配信サービスの一覧を見る（広告を含みます）
