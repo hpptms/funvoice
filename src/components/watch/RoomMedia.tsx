@@ -39,5 +39,5 @@ export const RoomMedia = memo(function RoomMedia({ workId, title, watching }: { 
 /** 部屋の一覧に出す小さいサムネイル */
 export function RoomThumb({ workId }: { workId: number }) {
   const { data: work } = useWork(workId)
-  return <Box sx={{ width: 144, flexShrink: 0, aspectRatio: '16 / 9', bgcolor: 'action.hover', overflow: 'hidden' }}>{work && <WorkCardMedia work={work} />}</Box>
+  return <Box sx={{ width: 144, flexShrink: 0, aspectRatio: '16 / 9', bgcolor: 'action.hover', overflow: 'hidden' }}>{work && <WorkCardMedia work={work} pvMark={false} />}</Box>
 }
