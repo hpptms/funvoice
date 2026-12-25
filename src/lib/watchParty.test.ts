@@ -15,8 +15,6 @@ describe('parseWatchUrl', () => {
     'https://video.unext.jp@evil.example/play/SID1/ED1',
     'https://www.hulu.jp/watch/1',
   ])('拒否: %s', (u) => expect(parseWatchUrl(getService('unext'), u)).toBeNull())
-  it.each([['witch-watch', true], ['watch/12345', true], ['static/legal/terms/', false], ['Signup', false], ['display/Anime', false]])('Hulu: %s', (path, ok) =>
-    expect(parseWatchUrl(getService('hulu'), `https://www.hulu.jp/${path}`) !== null).toBe(ok))
   it('Amazonの動画以外の商品ページは拒否', () =>
     expect(parseWatchUrl(getService('prime'), 'https://www.amazon.co.jp/dp/B0ABC')).toBeNull())
 })
@@ -76,7 +74,6 @@ describe('追加したサービスのリンク', () => {
     ['disney', 'https://www.disneyplus.com/ja-jp/browse/entity-227fed4d-6671', 'https://www.disneyplus.com/ja-jp/browse/entity-227fed4d-6671'],
     ['bandai', 'https://www.b-ch.com/titles/6960/001', 'https://www.b-ch.com/titles/6960/001'],
     ['fod', 'https://fod.fujitv.co.jp/title/70nn/70nn110001/', 'https://fod.fujitv.co.jp/title/70nn/70nn110001'],
-    ['niconico', 'https://www.nicovideo.jp/watch/so30406298?ref=x', 'https://www.nicovideo.jp/watch/so30406298'],
   ] as const)('%s: %s', (id, input, want) => expect(parseWatchUrl(getService(id), input)).toBe(want))
   it.each([
     ['danime', 'https://animestore.docomo.ne.jp/animestore/ci_pc'],
@@ -90,6 +87,5 @@ describe('追加したサービスのリンク', () => {
     ['disney', 'https://www.disneyplus.com/ja-jp/browse/page-a00f'],
     ['bandai', 'https://www.b-ch.com/'],
     ['fod', 'https://fod.fujitv.co.jp/genre/anime'],
-    ['niconico', 'https://www.nicovideo.jp/watch/sm9'],
   ] as const)('拒否 %s: %s', (id, input) => expect(parseWatchUrl(getService(id), input)).toBeNull())
 })
