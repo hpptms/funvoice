@@ -1,13 +1,11 @@
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Link, Stack, Typography } from '@mui/material'
-import { useCallback, useState } from 'react'
-import { AD_CREATIVES } from '../../lib/adCreatives'
-import { useShowAds } from '../../lib/ads'
+import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Link, Stack, Typography } from '@mui/material'
+import { useState } from 'react'
+import { Link as RouterLink } from 'react-router-dom'
 import type { WatchService } from '../../lib/watchParty'
-import { Banner } from '../ads/SiteAd'
 
 /**
  * 動画を開く前の契約の確認。当サイトから契約の有無は分からないので、本人に選んでもらう。
- * 未契約なら、部屋のサービスの広告を出す（サポーターには広告を出さず、公式サイトへのリンクだけ）。
+ * 未契約の人にはここで広告を出さず、配信サービスの一覧（ServiceList）へのリンクだけを置く
  */
 export default function OpenVideoDialog({
   service,
@@ -19,10 +17,6 @@ export default function OpenVideoDialog({
   onSubscribed: () => void
 }) {
   const [step, setStep] = useState<'ask' | 'none'>('ask')
-  const [blocked, setBlocked] = useState(false)
-  const markBlocked = useCallback(() => setBlocked(true), [])
-  const showAds = useShowAds()
-  const ad = AD_CREATIVES.find((a) => a.name === service.adName)?.pc
 
   return (
     <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
@@ -42,27 +36,12 @@ export default function OpenVideoDialog({
             </Typography>
           </Stack>
         ) : (
-          <Stack spacing={2} sx={{ alignItems: 'center' }}>
-            {showAds && ad && !blocked ? (
-              <Box sx={{ textAlign: 'center' }}>
-                <Typography variant="caption" color="text.secondary">
-                  PR（広告）
-                </Typography>
-                <Box sx={{ position: 'relative' }}>
-                  <Banner ad={ad} onBlocked={markBlocked} />
-                </Box>
-              </Box>
-            ) : (
-              <Link href={service.home} target="_blank" rel="noopener noreferrer">
-                {service.name} の公式サイトを開く
-              </Link>
-            )}
-            <Alert severity="info" sx={{ width: '100%' }}>
-              契約前でも、部屋のチャットは見られます。
-            </Alert>
-            <Button variant="contained" onClick={onSubscribed}>
-              登録できた → 動画を開く
-            </Button>
+          <Stack spacing={2}>
+            <Alert severity="info">契約していなくても、部屋のチャットには参加できます。</Alert>
+            {/* 部屋から出てしまわないよう、別のタブで開く */}
+            <Link component={RouterLink} to="/anime-party?view=services" target="_blank">
+              動画配信サービスの一覧を見る（広告を含みます）
+            </Link>
           </Stack>
         )}
       </DialogContent>

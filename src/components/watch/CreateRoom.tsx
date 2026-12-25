@@ -67,8 +67,8 @@ export default function CreateRoom({ onCreated, onBack }: { onCreated: (roomId: 
       </Box>
 
       <Window title="1. 配信サービスを選ぶ" file="service.sel">
-        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' } }}>
-          {WATCH_SERVICES.map((s) => (
+        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' } }}>
+          {WATCH_SERVICES.filter((s) => !s.suspended).map((s) => (
             <ButtonBase key={s.id} aria-pressed={serviceId === s.id} onClick={() => setServiceId(s.id)} sx={{ ...optionSx(serviceId === s.id), display: 'block' }}>
               <Box sx={{ bgcolor: s.color, color: '#fff', py: 2.5, fontSize: 22, fontWeight: 700 }}>{s.name}</Box>
               <Box sx={{ py: 1, fontSize: 13 }}>{serviceId === s.id ? '✓ 選択中' : '参加者も契約が必要'}</Box>

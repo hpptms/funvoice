@@ -16,6 +16,8 @@ export interface WatchService {
   /** path に合っても断るもの（規約・登録ページなど） */
   deny?: RegExp
   hint: string
+  /** 部屋を作るときの選択肢に出さない（サーバー側は rules.go の suspended） */
+  suspended?: boolean
 }
 
 export const WATCH_SERVICES: WatchService[] = [
@@ -40,6 +42,8 @@ export const WATCH_SERVICES: WatchService[] = [
     path: /^\/./,
     deny: /^\/(static|static_next|_next|api|accounts?|profiles?|settings|signup|login|logout|about|devices|search|browse|display|features|playspeed|watchparty[^/]*)(\/|$)/i,
     hint: 'https://www.hulu.jp/…',
+    // 実際の再生ページのURLを確認できるまで止めておく。確認できたら path を絞り、この行とサーバー側の suspended を外す
+    suspended: true,
   },
   {
     id: 'prime',
