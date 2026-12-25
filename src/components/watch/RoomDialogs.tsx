@@ -71,25 +71,29 @@ export function MuteDialog({ name, onClose, onMute }: { name: string; onClose: (
 export function NextEpisodeDialog({
   service,
   episode,
+  fixing,
   url,
   disabled,
   onClose,
   onNext,
 }: {
   service: WatchService
+  /** 初めに入れておく話数 */
   episode: number
+  /** 始める前にリンクや話数を直す */
+  fixing: boolean
   url: string
   disabled: boolean
   onClose: () => void
   onNext: (episode: number, url: string) => void
 }) {
-  const [ep, setEp] = useState(String(episode + 1))
+  const [ep, setEp] = useState(String(episode))
   const [link, setLink] = useState(url)
   const n = /^\d{1,4}$/.test(ep) ? Number(ep) : 0
   const parsed = parseWatchUrl(service, link)
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>次の話へ</DialogTitle>
+      <DialogTitle>{fixing ? 'リンクを直す' : '次の話へ'}</DialogTitle>
       <DialogContent>
         <Stack spacing={2}>
           <Typography>部屋とチャットはそのままで、時計を 00:00 に戻します。全員の「準備OK」も取り消されます。</Typography>
@@ -116,7 +120,7 @@ export function NextEpisodeDialog({
       <DialogActions>
         <Button onClick={onClose}>やめる</Button>
         <Button variant="contained" disabled={disabled || n < 1 || !parsed} onClick={() => parsed && onNext(n, parsed)}>
-          この話に切り替える
+          {fixing ? 'この内容に直す' : 'この話に切り替える'}
         </Button>
       </DialogActions>
     </Dialog>

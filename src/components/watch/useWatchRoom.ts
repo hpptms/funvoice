@@ -8,6 +8,8 @@ export interface RoomInfo {
   episode: number
   url: string
   skipOp: boolean
+  /** 参加者2人以上が「リンクが違う」と知らせた */
+  linkWarning: boolean
 }
 
 export interface RoomCountdown {

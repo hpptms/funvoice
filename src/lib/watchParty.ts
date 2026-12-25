@@ -15,6 +15,12 @@ export interface WatchService {
   path: RegExp
   /** path に合っても断るもの（規約・登録ページなど） */
   deny?: RegExp
+  /** path に合った部分だけを使う（後ろに付く /ref=… を落とす） */
+  trim?: boolean
+  /** Google で作品ページを探すときに絞り込む場所 */
+  searchSite: string
+  /** リンクから作品名を読み取れる（サーバーの watchlink.go） */
+  readable?: boolean
   hint: string
 }
 
@@ -28,6 +34,7 @@ export const WATCH_SERVICES: WatchService[] = [
     hosts: ['video.unext.jp'],
     path: /^\/(play|title|episode)\/./,
     hint: 'https://video.unext.jp/play/…',
+    searchSite: 'video.unext.jp/title',
   },
   {
     id: 'hulu',
@@ -40,6 +47,7 @@ export const WATCH_SERVICES: WatchService[] = [
     path: /^\/./,
     deny: /^\/(static|static_next|_next|api|accounts?|profiles?|settings|signup|login|logout|about|devices|search|browse|display|features|playspeed|watchparty[^/]*)(\/|$)/i,
     hint: 'https://www.hulu.jp/…',
+    searchSite: 'www.hulu.jp',
   },
   {
     id: 'prime',
@@ -48,8 +56,11 @@ export const WATCH_SERVICES: WatchService[] = [
     adName: 'amazon-prime-video',
     color: '#3b5bdb',
     hosts: ['www.amazon.co.jp'],
-    path: /^\/gp\/video\/./,
-    hint: 'https://www.amazon.co.jp/gp/video/…',
+    path: /^\/gp\/video\/detail\/[A-Za-z0-9.-]+/,
+    trim: true,
+    hint: 'https://www.amazon.co.jp/gp/video/detail/…',
+    searchSite: 'www.amazon.co.jp/gp/video/detail',
+    readable: true,
   },
 ]
 
@@ -66,8 +77,15 @@ export function parseWatchUrl(service: WatchService, input: string): string | nu
   if (u.protocol !== 'https:' || u.port || u.username || u.password) return null
   if (!service.hosts.includes(u.hostname) || !service.path.test(u.pathname) || service.deny?.test(u.pathname)) return null
   // 紹介用・追跡用のパラメータは引き継がない
-  return u.origin + u.pathname
+  return u.origin + (service.trim ? service.path.exec(u.pathname)![0] : u.pathname)
 }
+
+/** 作品ページを Google で探すページ（検索するのは利用者本人。当サイトは結果を読み取らない） */
+export const googleSearchUrl = (service: WatchService, title: string) =>
+  `https://www.google.com/search?q=${encodeURIComponent(`site:${service.searchSite} ${title}`)}`
+
+/** 作品名の比較用。全角・半角、大文字・小文字、記号と空白の違いをなくす */
+export const foldTitle = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 
 /** チャットに書けないURLらしき文字列（違法配信への誘導を防ぐ） */
 export function hasUrl(text: string): boolean {

@@ -243,6 +243,12 @@ export default function WatchRoom({
           {notice.message}
         </Alert>
       )}
+      {room.linkWarning && (
+        <Alert severity="warning">
+          「リンクが違う」という知らせが複数届いています。開いたページがこの作品か確認してください。
+          {isHost && '正しいリンクには、ホストの操作の「リンクを直す」（視聴中は「次の話へ」）から替えられます。'}
+        </Alert>
+      )}
       <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 1 }}>
         <Box sx={{ flex: '1 1 260px', minWidth: 0 }}>
           <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mb: 0.5 }}>
@@ -367,11 +373,9 @@ export default function WatchRoom({
                     視聴を終わる
                   </Button>
                 )}
-                {state.phase !== 'waiting' && (
-                  <Button disabled={busy} onClick={() => setChoosingNext(true)}>
-                    次の話へ
-                  </Button>
-                )}
+                <Button disabled={busy} onClick={() => setChoosingNext(true)}>
+                  {state.phase === 'waiting' ? 'リンクを直す' : '次の話へ'}
+                </Button>
                 <Button
                   disabled={!connected}
                   onClick={() => setConfirm({ text: '部屋を閉じますか？ 全員が退室になり、チャットも消えます。', action: '部屋を閉じる', command: { type: 'close' } })}
@@ -426,6 +430,14 @@ export default function WatchRoom({
         </Stack>
       </Box>
 
+      {!isHost && (
+        <Box sx={{ textAlign: 'center' }}>
+          <Button size="small" disabled={!connected} onClick={() => send({ type: 'badlink' })}>
+            開いたページが、この作品と違うことを知らせる
+          </Button>
+        </Box>
+      )}
+
       <Alert severity="info">
         動画は当サイトでは配信していません。各自が契約している {service.name} の公式ページで再生してください。画面共有やアカウントの貸し借りは禁止です。
         <br />
@@ -458,7 +470,8 @@ export default function WatchRoom({
       {choosingNext && isHost && (
         <NextEpisodeDialog
           service={service}
-          episode={room.episode}
+          episode={state.phase === 'waiting' ? room.episode : room.episode + 1}
+          fixing={state.phase === 'waiting'}
           url={room.url}
           disabled={busy}
           onClose={() => setChoosingNext(false)}
