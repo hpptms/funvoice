@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Stack, Typography, useMediaQuery } from '@mui/material'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link as RouterLink, useSearchParams } from 'react-router-dom'
 import { api, type WatchRoomSummary } from '../api/client'
 import { Prompt } from '../components/Retro'
 import CreateRoom from '../components/watch/CreateRoom'
@@ -12,7 +12,6 @@ import WatchRoom from '../components/watch/WatchRoom'
 import { useMe } from '../lib/auth'
 import { usePageMeta } from '../lib/pageMeta'
 import { AUTO_CLOSE_NOTE, formatPosition, getService, loadGuestName, saveGuestName } from '../lib/watchParty'
-import NotFoundPage from './NotFoundPage'
 
 const ROOMS_KEY = ['watch-rooms']
 
@@ -22,7 +21,39 @@ const ROOMS_KEY = ['watch-rooms']
  */
 export default function WatchPartyPage() {
   const isPc = useMediaQuery('(hover: hover) and (pointer: fine)', { noSsr: true })
-  return isPc ? <WatchParty /> : <NotFoundPage />
+  return isPc ? <WatchParty /> : <PcOnly />
+}
+
+/** スマホ・タブレットで開いた人（招待リンクを受け取った人など）への案内 */
+function PcOnly() {
+  usePageMeta({ title: 'anime-party（アニメの同時視聴）', noindex: true })
+  const [params] = useSearchParams()
+  const [copied, setCopied] = useState(false)
+  return (
+    <Stack spacing={2} sx={{ alignItems: 'center', textAlign: 'center', py: 6 }}>
+      <Typography component="h1" variant="h5">
+        パソコンで開いてください
+      </Typography>
+      <Typography sx={{ maxWidth: 480 }}>
+        アニメ同時視聴β（anime-party）は、動画とチャットのウィンドウを並べて使うため、パソコン専用です。
+        {params.get('room') && 'この招待リンクをパソコンに送って開くと、部屋に参加できます。'}
+      </Typography>
+      <Button
+        variant="contained"
+        onClick={() => {
+          void navigator.clipboard?.writeText(location.href).then(() => {
+            setCopied(true)
+            setTimeout(() => setCopied(false), 2000)
+          })
+        }}
+      >
+        {copied ? 'コピーしました' : 'このページのリンクをコピー'}
+      </Button>
+      <Button component={RouterLink} to="/">
+        トップへ
+      </Button>
+    </Stack>
+  )
 }
 
 /** ?room=<ID> で部屋、?view=create で作成画面、どちらも無ければ部屋一覧 */
